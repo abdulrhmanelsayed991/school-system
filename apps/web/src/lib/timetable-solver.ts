@@ -105,18 +105,22 @@ export interface SolveResponse {
 }
 
 /**
- * Tries external Google OR-Tools CP-SAT microservice if SOLVER_SERVICE_URL is configured;
- * otherwise runs built-in TypeScript CSP + Multi-Candidate Local Search Optimizer.
+ * Tries Python OR-Tools CP-SAT microservice via Vercel service binding (SOLVER_URL)
+ * or fallback SOLVER_SERVICE_URL; otherwise runs built-in TypeScript CSP + Local Search Optimizer.
  */
 export async function solveTimetableWithFallback(
   req: SolveRequest
 ): Promise<SolveResponse> {
-  const serviceUrl = process.env.SOLVER_SERVICE_URL?.trim();
+  const serviceUrl = (
+    process.env.SOLVER_URL || process.env.SOLVER_SERVICE_URL
+  )?.trim();
   if (serviceUrl) {
     try {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 16000);
-      const res = await fetch(`${serviceUrl.replace(/\/$/, "")}/solve`, {
+      const base = serviceUrl.endsWith("/") ? serviceUrl : `${serviceUrl}/`;
+      const targetUrl = new URL("solve", base).toString();
+      const res = await fetch(targetUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

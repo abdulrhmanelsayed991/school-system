@@ -70,15 +70,16 @@
    npm install
    npm run dev
    ```
-3. النشر على Vercel:
-   - اربط المستودع واختر Root Directory: `apps/web`.
-   - أضف نفس متغيرات البيئة في Vercel Project Settings.
-4. (اختياري) تشغيل محرك Python OR-Tools CP-SAT:
+3. النشر على Vercel (Multi-Service عبر `vercel.json`):
+   - اربط مستودع GitHub مباشرة في Vercel (اترك **Root Directory** على جذر المستودع `.` ليقرأ `vercel.json` تلقائيًا).
+   - يدير `vercel.json` خدمتين في مشروع واحد:
+     - `web` (`apps/web`, Next.js): متاح للجمهور على `/(.*)`
+     - `solver` (`services/solver`, FastAPI + OR-Tools): خدمة داخلية مرتبطة بـ `web` عبر `SOLVER_URL`.
+   - أضف متغيرات البيئة (Supabase + `SOLVER_API_SECRET` اختياريًا) في Vercel Project Settings (دون تعيين `SOLVER_URL` يدويًا لأن Vercel يحقنه تلقائيًا).
+4. للتشغيل المحلي مع جميع الخدمات وحقن الربط تلقائيًا:
    ```bash
-   cd services/solver
-   uvicorn main:app --host 0.0.0.0 --port 8001
+   vercel dev
    ```
-   ثم مرّر `SOLVER_SERVICE_URL` و `SOLVER_API_SECRET` لموقع Next.js (وإذا لم يتوفر خادم Python يعمل المحرك المدمج في TypeScript تلقائيًا).
 
 ---
 

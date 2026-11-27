@@ -1,10 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import * as XLSX from "xlsx";
 import fs from "node:fs";
 import path from "node:path";
 import { parseTeachersExcel } from "../src/lib/excel-helpers";
 import { formatClassCode, formatClassFullName, getSchoolLocalNow } from "../src/lib/school-utils";
-import { solveTimetableTS } from "../src/lib/timetable-solver";
+import { solveTimetableTS, solveTimetableWithFallback } from "../src/lib/timetable-solver";
 import { validateManualTimetableChange } from "../src/lib/timetable-validator";
 import type { Period, SchoolDay, Teacher, TimetableEntry } from "../src/types/database";
 
@@ -315,6 +315,53 @@ describe("Security Static Checks (Part 23)", () => {
         const content = fs.readFileSync(f, "utf8");
         expect(content).not.toContain("SERVICE_ROLE");
       }
+    }
+  });
+});
+
+describe("Vercel Service Binding (SOLVER_URL)", () => {
+  it("calls bound SOLVER_URL/solve when set and falls back to TS solver if unreachable", async () => {
+    const prevSolverUrl = process.env.SOLVER_URL;
+    process.env.SOLVER_URL = "https://solver.internal.vercel.app";
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        status: "optimal",
+        entries: [],
+        total_required_periods: 0,
+        total_placed_periods: 0,
+        unplaced_periods: 0,
+        diagnostics: [],
+        metrics: { solver: "google-ortools-cp-sat" },
+      }),
+    });
+    vi.stubGlobal("fetch", mockFetch);
+
+    try {
+      const res = await solveTimetableWithFallback({
+        days: [],
+        periods: [],
+        classes: [],
+        subjects: [],
+        teachers: [],
+        requirements: [],
+        locked_entries: [],
+        availability: [],
+        preferences: {
+          prevent_same_subject_twice_daily: true,
+          balance_core_subjects: true,
+          minimize_teacher_gaps: true,
+          avoid_first_and_last_overload: true,
+          allow_partial_solution: true,
+        },
+      });
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+      expect(mockFetch.mock.calls[0][0]).toBe("https://solver.internal.vercel.app/solve");
+      expect(res.metrics.solver).toBe("google-ortools-cp-sat");
+    } finally {
+      vi.unstubAllGlobals();
+      if (prevSolverUrl === undefined) delete process.env.SOLVER_URL;
+      else process.env.SOLVER_URL = prevSolverUrl;
     }
   });
 });

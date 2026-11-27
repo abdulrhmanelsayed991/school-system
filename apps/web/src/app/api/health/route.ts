@@ -7,7 +7,7 @@ export async function GET() {
       NEXT_PUBLIC_SUPABASE_URL: Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL),
       NEXT_PUBLIC_SUPABASE_ANON_KEY: Boolean(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
       SUPABASE_SERVICE_ROLE_KEY: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY),
-      SOLVER_SERVICE_URL: Boolean(process.env.SOLVER_SERVICE_URL),
+      SOLVER_URL: Boolean(process.env.SOLVER_URL || process.env.SOLVER_SERVICE_URL),
       NEXT_PUBLIC_SCHOOL_TIMEZONE:
         process.env.NEXT_PUBLIC_SCHOOL_TIMEZONE ?? "Africa/Cairo",
     },
