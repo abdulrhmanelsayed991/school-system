@@ -292,7 +292,7 @@
 
   /* ---------------- flow ---------------- */
   function show(id) {
-    ['#splash', '#login', '#app'].forEach(function (s) { $(s).classList.add('hidden'); });
+    ['#splash', '#login', '#app', '#change'].forEach(function (s) { $(s).classList.add('hidden'); });
     $(id).classList.remove('hidden');
   }
 
@@ -305,6 +305,19 @@
     show('#app');
     render();
     setBanner('');
+  }
+
+
+  function needsChange() {
+    var u = state.session && state.session.user;
+    return !!(u && u.user_metadata && u.user_metadata.must_change);
+  }
+
+  function showChange() {
+    show('#change');
+    $('#np1').value = '';
+    $('#np2').value = '';
+    $('#chErr').classList.add('hidden');
   }
 
   function setBanner(text) {
@@ -329,7 +342,7 @@
       return;
     }
     loadData().then(function (data) {
-      enterApp(data);
+      if (needsChange()) showChange(); else enterApp(data);
     }).catch(function (e) {
       if (e && (e.status === 401 || e.status === 403)) {
         clearSession();
@@ -367,7 +380,7 @@
       }).then(function (data) {
         btn.disabled = false;
         btn.textContent = 'دخول';
-        enterApp(data);
+        if (needsChange()) showChange(); else enterApp(data);
       }).catch(function (e) {
         btn.disabled = false;
         btn.textContent = 'دخول';
@@ -379,6 +392,40 @@
         err.classList.remove('hidden');
       });
     });
+
+
+    $('#changeForm').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var p1 = $('#np1').value, p2 = $('#np2').value;
+      var err = $('#chErr'), btn = $('#chBtn');
+      err.classList.add('hidden');
+      if (p1.length < 8) { err.textContent = 'كلمة المرور 8 أحرف على الأقل.'; err.classList.remove('hidden'); return; }
+      if (p1 !== p2) { err.textContent = 'كلمتا المرور غير متطابقتين.'; err.classList.remove('hidden'); return; }
+      btn.disabled = true; btn.textContent = 'جاري الحفظ...';
+      req('/auth/v1/user', {
+        method: 'PUT',
+        token: state.session.access_token,
+        body: { password: p1, data: { must_change: false } }
+      }).then(function () {
+        return req('/auth/v1/user', { token: state.session.access_token }).then(function (u) {
+          state.session.user = u;
+          saveSession(state.session);
+        }).catch(function () {});
+      }).then(function () {
+        return loadData();
+      }).then(function (data) {
+        btn.disabled = false; btn.textContent = 'حفظ ومتابعة';
+        enterApp(data);
+        setBanner('تم تغيير كلمة المرور');
+        setTimeout(function () { setBanner(''); }, 3500);
+      }).catch(function (e) {
+        btn.disabled = false; btn.textContent = 'حفظ ومتابعة';
+        err.textContent = 'تعذر حفظ كلمة المرور: ' + ((e && e.message) || '');
+        err.classList.remove('hidden');
+      });
+    });
+
+    $('#chOut').addEventListener('click', function () { clearSession(); show('#login'); });
 
     $('#eye').addEventListener('click', function () {
       var input = $('#password');

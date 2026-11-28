@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import type { Profile } from "@/types/database";
 
 export async function createServerSupabase() {
@@ -10,6 +10,18 @@ export async function createServerSupabase() {
 
   if (!url || !anonKey) {
     throw new Error("Supabase URL / Anon key are not configured.");
+  }
+
+  // The standalone apps (جدولي / مدرستي) authenticate with Supabase directly and
+  // send their access token as a Bearer header instead of an SSR cookie.
+  const authHeader = (await headers()).get("authorization");
+  if (authHeader && authHeader.toLowerCase().startsWith("bearer ")) {
+    const token = authHeader.slice(7).trim();
+    const bearerClient = createSupabaseClient(url, anonKey, {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    return bearerClient as unknown as Awaited<ReturnType<typeof createServerClient>>;
   }
 
   return createServerClient(url, anonKey, {

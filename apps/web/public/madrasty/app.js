@@ -100,6 +100,50 @@
       });
   }
 
+
+  /* ---------- admin API (Bearer) ---------- */
+  function api(path, method, body) {
+    return fetch(path, {
+      method: method || 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + state.session.access_token
+      },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+        if (!r.ok) { var e = new Error((j && j.error) || ('HTTP ' + r.status)); e.status = r.status; throw e; }
+        return j;
+      });
+    });
+  }
+
+  var AR2LAT = {ا:'a',أ:'a',إ:'a',آ:'a',ب:'b',ت:'t',ث:'th',ج:'g',ح:'h',خ:'kh',د:'d',ذ:'z',ر:'r',ز:'z',س:'s',ش:'sh',ص:'s',ض:'d',ط:'t',ظ:'z',ع:'a',غ:'gh',ف:'f',ق:'q',ك:'k',ل:'l',م:'m',ن:'n',ه:'h',و:'o',ي:'i',ى:'a',ة:'a',ء:'',ئ:'i',ؤ:'o',' ':'',ال:''};
+  function translit(name) {
+    var out = '';
+    var s = (name || '').trim().replace(/\s+/g, '');
+    for (var i = 0; i < s.length; i++) {
+      var ch = s[i];
+      out += (AR2LAT[ch] !== undefined ? AR2LAT[ch] : '');
+    }
+    out = out.replace(/[^a-z]/gi, '').toLowerCase();
+    return out || 'teacher';
+  }
+
+  function genPassword() {
+    var chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+    var out = '';
+    var buf = new Uint32Array(10);
+    (window.crypto || window.msCrypto).getRandomValues(buf);
+    for (var i = 0; i < 10; i++) out += chars[buf[i] % chars.length];
+    return out;
+  }
+
+  function copyText(text) {
+    try { navigator.clipboard.writeText(text); return true; } catch (e) { return false; }
+  }
+
   /* ---------- helpers ---------- */
   function byId(list) { var m = {}; (list || []).forEach(function (x) { m[x.id] = x; }); return m; }
   function hhmm(t) { return t ? String(t).slice(0, 5) : ''; }
@@ -190,8 +234,99 @@
       '</div>' +
       '<div class="section-title" style="margin:6px 0 4px"><h2 style="font-size:13px">المواد</h2></div>' +
       '<div class="chips">' + (mine.length ? mine.map(function (n) { return '<span class="chip2">' + n + '</span>'; }).join('') : '<span class="chip2">مفيش مواد</span>') + '</div>' +
-      '<p class="foot small">تعديل بيانات المدرس من الموقع الكامل</p>';
+      '<button class="primary wide" id="resetPw" style="margin-top:6px">إعادة تعيين كلمة المرور</button>' +
+      '<div id="pwBox"></div>';
     $('#sheet').classList.remove('hidden');
+    $('#resetPw').addEventListener('click', function () { resetPassword(t); });
+  }
+
+
+  function resetPassword(t) {
+    var btn = $('#resetPw');
+    if (btn) { btn.disabled = true; btn.textContent = 'جاري التعيين...'; }
+    var pw = genPassword();
+    api('/api/teachers', 'PATCH', { teacher_id: t.id, new_password: pw })
+      .then(function () {
+        if (btn) { btn.disabled = false; btn.textContent = 'إعادة تعيين كلمة المرور'; }
+        var box = $('#pwBox');
+        box.innerHTML = '<div class="ver-card" style="margin-top:10px">' +
+          '<h3 style="font-size:15px">كلمة المرور المؤقتة</h3>' +
+          '<div class="sub">هتظهر مرة واحدة بس — ابعتاها للمدرس</div>' +
+          '<div style="margin-top:10px;font-size:22px;font-weight:800;letter-spacing:3px;direction:ltr;text-align:center">' + pw + '</div>' +
+          '<button class="ghost wide" id="copyPw" style="margin-top:12px">نسخ</button>' +
+          '<p class="foot small">أول ما يدخل، التطبيق هيطلب منه يغيّرها.</p></div>';
+        var c = $('#copyPw');
+        if (c) c.addEventListener('click', function () { copyText(pw); c.textContent = 'تم النسخ'; });
+      })
+      .catch(function (e) {
+        if (btn) { btn.disabled = false; btn.textContent = 'إعادة تعيين كلمة المرور'; }
+        var box = $('#pwBox');
+        box.innerHTML = '<div class="err" style="margin-top:10px">تعذر التعيين: ' + ((e && e.message) || '') + '</div>';
+      });
+  }
+
+  function openAddTeacher() {
+    var d = state.data;
+    var chosen = {};
+    $('#sheetContent').innerHTML =
+      '<h3>إضافة مدرس</h3>' +
+      '<div class="sub">هيتعمل له حساب ويدخل بيه على تطبيق جدولي</div>' +
+      '<div class="field" style="margin-bottom:10px"><input id="ntName" placeholder=" " required><label for="ntName">الاسم الكامل</label></div>' +
+      '<div class="field" style="margin-bottom:10px"><input id="ntEmail" dir="ltr" placeholder=" " required><label for="ntEmail">البريد الإلكتروني</label></div>' +
+      '<div class="field" style="margin-bottom:12px"><input id="ntQuota" type="number" value="24" min="0" max="48"><label for="ntQuota">النصاب الأسبوعي</label></div>' +
+      '<div class="section-title" style="margin:4px 0 2px"><h2 style="font-size:13px">المواد اللي بيدرّسها</h2></div>' +
+      '<div class="chips" id="ntSubjects">' + d.subjects.map(function (s) {
+        return '<button type="button" class="chip2" data-sid="' + s.id + '">' + s.name_ar + '</button>';
+      }).join('') + '</div>' +
+      '<div id="ntErr"></div>' +
+      '<button class="primary wide" id="ntSave" style="margin-top:8px">إنشاء الحساب</button>';
+    $('#sheet').classList.remove('hidden');
+
+    var nameEl = $('#ntName'), emailEl = $('#ntEmail');
+    nameEl.addEventListener('input', function () {
+      if (emailEl.dataset.touched === '1') return;
+      var first = (nameEl.value || '').trim().split(' ')[0];
+      emailEl.value = first ? translit(first) + '@school.com' : '';
+    });
+    emailEl.addEventListener('input', function () { emailEl.dataset.touched = '1'; });
+
+    Array.prototype.forEach.call(document.querySelectorAll('#ntSubjects .chip2'), function (b) {
+      b.addEventListener('click', function () {
+        var sid = b.getAttribute('data-sid');
+        if (chosen[sid]) { delete chosen[sid]; b.style.background = ''; b.style.borderColor = ''; b.style.color = ''; }
+        else { chosen[sid] = 1; b.style.background = 'rgba(217,179,108,.16)'; b.style.borderColor = 'rgba(217,179,108,.5)'; b.style.color = '#F4DFAE'; }
+      });
+    });
+
+    $('#ntSave').addEventListener('click', function () {
+      var btn = $('#ntSave');
+      var name = nameEl.value.trim(), email = emailEl.value.trim();
+      var quota = parseInt($('#ntQuota').value, 10) || 24;
+      var errBox = $('#ntErr');
+      errBox.innerHTML = '';
+      if (name.length < 2) { errBox.innerHTML = '<div class="err">اكتب الاسم.</div>'; return; }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { errBox.innerHTML = '<div class="err">البريد غير صالح.</div>'; return; }
+      var pw = genPassword();
+      btn.disabled = true; btn.textContent = 'جاري الإنشاء...';
+      api('/api/teachers', 'POST', {
+        full_name: name, email: email, password: pw, weekly_quota: quota,
+        subject_ids: Object.keys(chosen)
+      }).then(function () {
+        $('#sheetContent').innerHTML = '<h3>تم إنشاء الحساب</h3>' +
+          '<div class="sub">' + email + '</div>' +
+          '<div class="ver-card" style="margin-top:6px"><h3 style="font-size:15px">كلمة المرور المؤقتة</h3>' +
+          '<div class="sub">تظهر مرة واحدة — ابعتاها للمدرس</div>' +
+          '<div style="margin-top:10px;font-size:22px;font-weight:800;letter-spacing:3px;direction:ltr;text-align:center">' + pw + '</div>' +
+          '<button class="ghost wide" id="copyPw" style="margin-top:12px">نسخ</button>' +
+          '<p class="foot small">أول دخول هيطلب منه يغيّرها.</p></div>';
+        var c = $('#copyPw');
+        if (c) c.addEventListener('click', function () { copyText(pw); c.textContent = 'تم النسخ'; });
+        loadData().then(function (dd) { state.data = dd; renderTeachers(); renderStats(); });
+      }).catch(function (e) {
+        btn.disabled = false; btn.textContent = 'إنشاء الحساب';
+        errBox.innerHTML = '<div class="err">' + ((e && e.message) || 'تعذر الإنشاء') + '</div>';
+      });
+    });
   }
 
   function renderTimetable() {
@@ -362,6 +497,7 @@
     });
 
     $('#teacherSearch').addEventListener('input', renderTeachers);
+    $('#addTeacher').addEventListener('click', openAddTeacher);
     $('#publishBtn').addEventListener('click', publish);
     $('#refreshBtn').addEventListener('click', function () {
       var b = $('#refreshBtn'); b.textContent = 'جاري التحديث...';

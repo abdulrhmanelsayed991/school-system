@@ -56,6 +56,32 @@
   <p class="foot">مدرسة عزبة اليمن للتعليم الأساسي</p>
 </section>
 
+
+<!-- Forced password change -->
+<section id="change" class="screen login hidden">
+  <div class="login-head">
+    <div class="mark"><img src="/app/logo.svg" alt=""></div>
+    <h1>غيّر كلمة المرور</h1>
+    <p>لأمان حسابك، حدّد كلمة مرور جديدة قبل ما تكمل</p>
+  </div>
+  <form id="changeForm" class="card form">
+    <div class="field">
+      <span class="field-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+      <input id="np1" type="password" placeholder=" " required minlength="8">
+      <label for="np1">كلمة المرور الجديدة</label>
+    </div>
+    <div class="field">
+      <span class="field-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+      <input id="np2" type="password" placeholder=" " required minlength="8">
+      <label for="np2">تأكيد كلمة المرور</label>
+    </div>
+    <div id="chErr" class="err hidden"></div>
+    <button id="chBtn" class="primary" type="submit">حفظ ومتابعة</button>
+  </form>
+  <button id="chOut" class="ghost" style="margin-top:14px">تسجيل الخروج</button>
+  <p class="foot">٨ أحرف على الأقل</p>
+</section>
+
 <!-- App -->
 <main id="app" class="screen hidden">
   <header class="topbar">

@@ -56,7 +56,7 @@ export async function POST(req: Request) {
       email,
       password: data.password,
       email_confirm: true,
-      user_metadata: { full_name: data.full_name, role: "teacher" },
+      user_metadata: { full_name: data.full_name, role: "teacher", must_change: true },
     });
 
     if (authErr || !authData.user) {
@@ -202,9 +202,11 @@ export async function PATCH(req: Request) {
       }
 
       if (d.new_password) {
+        const { data: authUser } = await service.auth.admin.getUserById(existing.profile_id);
+        const meta = (authUser && authUser.user && authUser.user.user_metadata) || {};
         const { error: pwErr } = await service.auth.admin.updateUserById(
           existing.profile_id,
-          { password: d.new_password }
+          { password: d.new_password, user_metadata: { ...meta, must_change: true } }
         );
         if (pwErr) {
           return NextResponse.json({ error: pwErr.message }, { status: 400 });

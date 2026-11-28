@@ -52,6 +52,13 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const pathname = request.nextUrl.pathname;
+
+  // The old teacher PWA is retired in favour of the جدولي app.
+  if (pathname === "/teacher" || pathname.startsWith("/teacher/")) {
+    const appUrl = request.nextUrl.clone();
+    appUrl.pathname = "/app";
+    return NextResponse.redirect(appUrl);
+  }
   const isPublic = PUBLIC_PATHS.some((p) => pathname.startsWith(p));
   const isApi = pathname.startsWith("/api/");
 
