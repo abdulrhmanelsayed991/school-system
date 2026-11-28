@@ -234,10 +234,52 @@
       '</div>' +
       '<div class="section-title" style="margin:6px 0 4px"><h2 style="font-size:13px">المواد</h2></div>' +
       '<div class="chips">' + (mine.length ? mine.map(function (n) { return '<span class="chip2">' + n + '</span>'; }).join('') : '<span class="chip2">مفيش مواد</span>') + '</div>' +
+      '<div class="section-title" style="margin:14px 0 2px"><h2 style="font-size:13px">تعديل سريع</h2></div>' +
+      '<div class="field" style="margin-bottom:10px"><input id="edQuota" type="number" min="0" max="48" value="' + (t.weekly_quota || 0) + '"><label for="edQuota">النصاب الأسبوعي</label></div>' +
+      '<div class="chips" id="edSubjects">' + d.subjects.map(function (s) {
+        var on = d.teacherSubjects.some(function (x) { return x.teacher_id === id && x.subject_id === s.id; });
+        return '<button type="button" class="chip2" data-sid="' + s.id + '"' + (on ? ' style="background:rgba(217,179,108,.16);border-color:rgba(217,179,108,.5);color:#F4DFAE"' : '') + '>' + s.name_ar + '</button>';
+      }).join('') + '</div>' +
+      '<button class="ghost wide" id="edSave">حفظ التعديلات</button>' +
+      '<button class="ghost wide" id="edToggle">' + (t.is_active ? 'إيقاف المدرس' : 'تنشيط المدرس') + '</button>' +
       '<button class="primary wide" id="resetPw" style="margin-top:6px">إعادة تعيين كلمة المرور</button>' +
       '<div id="pwBox"></div>';
     $('#sheet').classList.remove('hidden');
     $('#resetPw').addEventListener('click', function () { resetPassword(t); });
+
+    var chosen = {};
+    mine.forEach(function () {});
+    Array.prototype.forEach.call(document.querySelectorAll('#edSubjects .chip2'), function (b) {
+      var sid = b.getAttribute('data-sid');
+      var isOn = d.teacherSubjects.some(function (x) { return x.teacher_id === id && x.subject_id === sid; });
+      chosen[sid] = isOn;
+      b.addEventListener('click', function () {
+        chosen[sid] = !chosen[sid];
+        b.style.background = chosen[sid] ? 'rgba(217,179,108,.16)' : '';
+        b.style.borderColor = chosen[sid] ? 'rgba(217,179,108,.5)' : '';
+        b.style.color = chosen[sid] ? '#F4DFAE' : '';
+      });
+    });
+
+    function patch(body, btn) {
+      if (btn) { btn.disabled = true; }
+      return api('/api/teachers', 'PATCH', Object.assign({ teacher_id: id }, body))
+        .then(function () { return loadData(); })
+        .then(function (dd) { state.data = dd; renderTeachers(); renderStats(); renderMore(); })
+        .catch(function (e) { setBanner('تعذر الحفظ: ' + ((e && e.message) || '')); })
+        .then(function () { if (btn) { btn.disabled = false; } });
+    }
+
+    $('#edSave').addEventListener('click', function () {
+      var q = parseInt($('#edQuota').value, 10);
+      var ids = Object.keys(chosen).filter(function (k) { return chosen[k]; });
+      patch({ weekly_quota: isNaN(q) ? 0 : q, subject_ids: ids }, $('#edSave'))
+        .then(function () { $('#sheet').classList.add('hidden'); setBanner('تم حفظ بيانات ' + t.full_name); setTimeout(function () { setBanner(''); }, 3000); });
+    });
+
+    $('#edToggle').addEventListener('click', function () {
+      patch({ is_active: !t.is_active }, $('#edToggle')).then(function () { $('#sheet').classList.add('hidden'); });
+    });
   }
 
 
