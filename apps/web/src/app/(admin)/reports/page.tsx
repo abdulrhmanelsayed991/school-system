@@ -114,7 +114,7 @@ export default function ReportsPage() {
         الاسم: t.full_name,
         البريد: t.email,
         الهاتف: t.phone ?? "",
-        النصاب_الأسبوعي: t.weekly_quota,
+        عدد_الحصص_الأسبوعي: t.weekly_quota,
         الحصص_الموزعة: entries.filter((e) => e.teacher_id === t.id).length,
       }))
     );

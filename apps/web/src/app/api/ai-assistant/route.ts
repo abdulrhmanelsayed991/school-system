@@ -185,7 +185,7 @@ export async function POST(req: Request) {
         answer: `المدرسون المتاحون يوم ${matchedDay.name_ar} في ${matchedPeriod.name_ar} (${freeTeachers.length} مدرسًا):`,
         rows: freeTeachers.map((t) => ({
           المدرس: t.full_name,
-          النصاب: t.weekly_quota,
+          عدد الحصص الأسبوعي: t.weekly_quota,
           الهاتف: t.phone ?? "—",
         })),
         requires_confirmation: false,
@@ -202,7 +202,7 @@ export async function POST(req: Request) {
         .map((t) => ({
           المدرس: t.full_name,
           الحصص_الموزعة: counts.get(t.id) ?? 0,
-          النصاب_المطلوب: t.weekly_quota,
+          عدد_الحصص_المطلوب: t.weekly_quota,
           المتبقي: Math.max(0, t.weekly_quota - (counts.get(t.id) ?? 0)),
         }))
         .sort((a, b) => a.الحصص_الموزعة - b.الحصص_الموزعة)
@@ -234,7 +234,7 @@ export async function POST(req: Request) {
       return NextResponse.json({
         answer:
           incomplete.length > 0
-            ? `توجد ${incomplete.length} فصول لم يكتمل نصابها بالكامل:`
+            ? `توجد ${incomplete.length} فصول لم يكتمل عدد حصصها بالكامل:`
             : "جميع الفصول مكتملة وفقًا لمتطلبات الصفوف المسجلة.",
         rows: incomplete,
         requires_confirmation: false,

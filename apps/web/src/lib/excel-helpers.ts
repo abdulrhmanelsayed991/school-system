@@ -33,7 +33,9 @@ export function parseTeachersExcel(
       .trim()
       .toLowerCase();
     const phone = String(raw["رقم الهاتف"] ?? raw["الهاتف"] ?? raw["phone"] ?? "").trim();
-    const quotaRaw = Number(raw["النصاب الأسبوعي"] ?? raw["النصاب"] ?? raw["weekly_quota"] ?? 18);
+    const quotaRaw = Number(
+      raw["عدد الحصص الأسبوعي"] ?? raw["النصاب الأسبوعي"] ?? raw["النصاب"] ?? raw["weekly_quota"] ?? 18
+    );
     const maxDailyRaw = Number(
       raw["الحد اليومي"] ?? raw["max_daily_periods"] ?? 6
     );
@@ -49,7 +51,7 @@ export function parseTeachersExcel(
       seenEmails.add(email);
     }
     if (Number.isNaN(quotaRaw) || quotaRaw < 0 || quotaRaw > 48) {
-      errors.push("النصاب الأسبوعي يجب أن يكون بين 0 و 48");
+      errors.push("عدد الحصص الأسبوعي يجب أن يكون بين 0 و 48");
     }
 
     return {

@@ -121,7 +121,7 @@ export function validateManualTimetableChange(params: {
     ).length;
     if (teacherWeeklyCount + 1 > teacher.weekly_quota) {
       reasons.push(
-        `تجاوز النصاب الأسبوعي: نصاب المدرس ${teacher.full_name} هو ${teacher.weekly_quota} حصة وقد اكتمل.`
+        `تجاوز عدد الحصص الأسبوعي: عدد حصص المدرس ${teacher.full_name} هو ${teacher.weekly_quota} حصة وقد اكتمل.`
       );
     }
 

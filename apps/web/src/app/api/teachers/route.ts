@@ -122,7 +122,7 @@ export async function POST(req: Request) {
       entityType: "teacher",
       entityId: teacher.id,
       affectedTeacherId: teacher.id,
-      summaryAr: `إضافة المدرس ${teacher.full_name} (${email}) بنصاب ${teacher.weekly_quota} حصة`,
+      summaryAr: `إضافة المدرس ${teacher.full_name} (${email}) بعدد حصص أسبوعي ${teacher.weekly_quota} حصة`,
       newData: { email, weekly_quota: teacher.weekly_quota },
     });
 

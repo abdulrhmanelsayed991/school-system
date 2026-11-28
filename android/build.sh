@@ -8,7 +8,7 @@ cd "$(dirname "$0")"
 rm -rf gen classes dexout res.zip base.apk unsigned.apk aligned.apk jadwali.apk
 "$BT/aapt2" compile --dir res -o res.zip
 "$BT/aapt2" link -o base.apk -I "$PLAT" --manifest AndroidManifest.xml res.zip --java gen \
-  --min-sdk-version 24 --target-sdk-version 34 --version-code 1 --version-name 1.0
+  --min-sdk-version 24 --target-sdk-version 34 --version-code 2 --version-name 1.1
 mkdir -p classes dexout
 javac -nowarn --release 8 -classpath "$PLAT" -d classes gen/com/ezbatelyemen/jadwali/R.java java/com/ezbatelyemen/jadwali/MainActivity.java
 "$BT/d8" --lib "$PLAT" --min-api 24 --output dexout classes/com/ezbatelyemen/jadwali/*.class

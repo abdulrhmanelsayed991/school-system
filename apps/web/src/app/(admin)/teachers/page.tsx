@@ -230,9 +230,9 @@ export default function TeachersPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-bold">إدارة المدرسين والنصاب والتوافر</h2>
+          <h2 className="text-2xl font-bold">إدارة المدرسين وعدد الحصص والتوافر</h2>
           <p className="text-sm text-[var(--text-secondary)]">
-            إنشاء حسابات مستقلة للمدرسين، تحديد المواد والنصاب وأوقات التوافر، أو الاستيراد من Excel.
+            إنشاء حسابات مستقلة للمدرسين، تحديد المواد وعدد الحصص وأوقات التوافر، أو الاستيراد من Excel.
           </p>
         </div>
 
@@ -283,7 +283,7 @@ export default function TeachersPage() {
                   <th className="p-2">الصف</th>
                   <th className="p-2">الاسم</th>
                   <th className="p-2">البريد</th>
-                  <th className="p-2">النصاب</th>
+                  <th className="p-2">عدد الحصص الأسبوعي</th>
                   <th className="p-2">المواد</th>
                   <th className="p-2">الحالة</th>
                 </tr>
@@ -369,7 +369,7 @@ export default function TeachersPage() {
           </div>
           <div className="flex gap-2">
             <div className="w-1/2">
-              <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">النصاب الأسبوعي</label>
+              <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">عدد الحصص الأسبوعي</label>
               <input
                 type="number"
                 min={0}
@@ -434,7 +434,7 @@ export default function TeachersPage() {
                 <th className="p-2.5">الاسم</th>
                 <th className="p-2.5">البريد</th>
                 <th className="p-2.5">المواد</th>
-                <th className="p-2.5">النصاب / الموزع / المتبقي</th>
+                <th className="p-2.5">عدد الحصص / الموزع / المتبقي</th>
                 <th className="p-2.5">الحالة</th>
                 <th className="p-2.5">إجراءات</th>
               </tr>

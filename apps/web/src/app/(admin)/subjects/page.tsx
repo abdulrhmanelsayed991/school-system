@@ -104,7 +104,7 @@ export default function SubjectsPage() {
     );
     if (error) setErr(error.message);
     else {
-      setMsg("تم ربط المادة بالصف وتحديد النصاب الأسبوعي");
+      setMsg("تم ربط المادة بالصف وتحديد عدد الحصص الأسبوعي");
       loadAll();
     }
   };
@@ -151,7 +151,7 @@ export default function SubjectsPage() {
       <div>
         <h2 className="text-2xl font-bold">إدارة المواد الدراسية والإسنادات</h2>
         <p className="text-sm text-[var(--text-secondary)]">
-          إضافة المواد، تحديد نصابها لكل صف، وإسناد المدرسين للفصول والمواد.
+          إضافة المواد، تحديد عدد حصصها لكل صف، وإسناد المدرسين للفصول والمواد.
         </p>
       </div>
 
@@ -244,7 +244,7 @@ export default function SubjectsPage() {
             />
           </div>
           <button className="w-full rounded-xl bg-slate-800 py-2 text-sm font-semibold text-white">
-            حفظ نصاب الصف
+            حفظ عدد حصص الصف
           </button>
         </form>
 
@@ -325,7 +325,7 @@ export default function SubjectsPage() {
               </span>
             ))}
           </div>
-          <h4 className="mt-5 mb-2 text-sm font-bold">نصاب المواد حسب الصف ({gradeSubjects.length})</h4>
+          <h4 className="mt-5 mb-2 text-sm font-bold">عدد حصص المواد حسب الصف ({gradeSubjects.length})</h4>
           <div className="max-h-60 overflow-y-auto space-y-1.5 text-sm">
             {gradeSubjects.map((gs) => (
               <div key={gs.id} className="flex justify-between rounded-lg bg-[var(--bg-page)] px-3 py-1.5">

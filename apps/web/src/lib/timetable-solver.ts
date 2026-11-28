@@ -286,7 +286,7 @@ export function solveTimetableTS(req: SolveRequest): SolveResponse {
         class_id: cid,
         unplaced_count: total - totalSlotsPerWeek,
         reason_ar: `إجمالي الحصص المطلوبة للفصل ${c?.code ?? cid} (${total}) يتجاوز عدد الحصص الأسبوعية المتاحة (${totalSlotsPerWeek}).`,
-        suggestions_ar: ["زيادة عدد الحصص اليومية أو أيام الدراسة أو تقليل نصاب المواد."],
+        suggestions_ar: ["زيادة عدد الحصص اليومية أو أيام الدراسة أو تقليل عدد حصص المواد."],
       });
     }
   }
@@ -298,8 +298,8 @@ export function solveTimetableTS(req: SolveRequest): SolveResponse {
         severity: "error",
         teacher_id: tid,
         unplaced_count: total - t.weekly_quota,
-        reason_ar: `إجمالي الحصص المسندة للمدرس ${t.full_name} (${total}) يتجاوز نصابه الأسبوعي (${t.weekly_quota}).`,
-        suggestions_ar: ["زيادة نصاب المدرس الأسبوعي أو إسناد بعض الفصول لمدرس آخر."],
+        reason_ar: `إجمالي الحصص المسندة للمدرس ${t.full_name} (${total}) يتجاوز عدد حصصه الأسبوعي (${t.weekly_quota}).`,
+        suggestions_ar: ["زيادة عدد حصص المدرس الأسبوعي أو إسناد بعض الفصول لمدرس آخر."],
       });
     }
   }

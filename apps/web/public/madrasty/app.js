@@ -229,13 +229,13 @@
       '<div class="sub">' + (t.email || '') + '</div>' +
       '<div class="rows" style="padding:0;margin-bottom:10px">' +
         '<div class="kv"><span>الحصص في الجدول</span><b>' + count + '</b></div>' +
-        '<div class="kv"><span>النصاب الأسبوعي</span><b>' + (t.weekly_quota || 0) + '</b></div>' +
+        '<div class="kv"><span>عدد الحصص الأسبوعي</span><b>' + (t.weekly_quota || 0) + '</b></div>' +
         '<div class="kv"><span>الحالة</span><b>' + (t.is_active ? 'نشط' : 'موقوف') + '</b></div>' +
       '</div>' +
       '<div class="section-title" style="margin:6px 0 4px"><h2 style="font-size:13px">المواد</h2></div>' +
       '<div class="chips">' + (mine.length ? mine.map(function (n) { return '<span class="chip2">' + n + '</span>'; }).join('') : '<span class="chip2">مفيش مواد</span>') + '</div>' +
       '<div class="section-title" style="margin:14px 0 2px"><h2 style="font-size:13px">تعديل سريع</h2></div>' +
-      '<div class="field" style="margin-bottom:10px"><input id="edQuota" type="number" min="0" max="48" value="' + (t.weekly_quota || 0) + '"><label for="edQuota">النصاب الأسبوعي</label></div>' +
+      '<div class="field" style="margin-bottom:10px"><input id="edQuota" type="number" min="0" max="48" value="' + (t.weekly_quota || 0) + '"><label for="edQuota">عدد الحصص الأسبوعي</label></div>' +
       '<div class="chips" id="edSubjects">' + d.subjects.map(function (s) {
         var on = d.teacherSubjects.some(function (x) { return x.teacher_id === id && x.subject_id === s.id; });
         return '<button type="button" class="chip2" data-sid="' + s.id + '"' + (on ? ' style="background:rgba(217,179,108,.16);border-color:rgba(217,179,108,.5);color:#F4DFAE"' : '') + '>' + s.name_ar + '</button>';
@@ -315,7 +315,7 @@
       '<div class="sub">هيتعمل له حساب ويدخل بيه على تطبيق جدولي</div>' +
       '<div class="field" style="margin-bottom:10px"><input id="ntName" placeholder=" " required><label for="ntName">الاسم الكامل</label></div>' +
       '<div class="field" style="margin-bottom:10px"><input id="ntEmail" dir="ltr" placeholder=" " required><label for="ntEmail">البريد الإلكتروني</label></div>' +
-      '<div class="field" style="margin-bottom:12px"><input id="ntQuota" type="number" value="24" min="0" max="48"><label for="ntQuota">النصاب الأسبوعي</label></div>' +
+      '<div class="field" style="margin-bottom:12px"><input id="ntQuota" type="number" value="24" min="0" max="48"><label for="ntQuota">عدد الحصص الأسبوعي</label></div>' +
       '<div class="section-title" style="margin:4px 0 2px"><h2 style="font-size:13px">المواد اللي بيدرّسها</h2></div>' +
       '<div class="chips" id="ntSubjects">' + d.subjects.map(function (s) {
         return '<button type="button" class="chip2" data-sid="' + s.id + '">' + s.name_ar + '</button>';
