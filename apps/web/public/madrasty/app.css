@@ -253,7 +253,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;border
   background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015));width:100%;text-align:right}
 .tcard .av{width:42px;height:42px;border-radius:14px;flex:none;display:grid;place-items:center;font-weight:800;
   background:rgba(255,255,255,.06);border:1px solid var(--line);color:#C9D2E3}
-.tcard .info{min-width:0;flex:1}
+.tcard .info{min-width:0;flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:1px}
 .tcard .nm{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tcard .em{font-size:11.5px;color:var(--muted-2);direction:ltr;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tcard .badge{font-size:11px;padding:4px 9px;border-radius:9px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);flex:none}

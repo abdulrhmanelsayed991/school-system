@@ -69,10 +69,15 @@ export async function requireAdmin(): Promise<{
   profile: Profile;
 }> {
   const supabase = await createServerSupabase();
+  const authHeader = (await headers()).get("authorization");
+  const bearer =
+    authHeader && authHeader.toLowerCase().startsWith("bearer ")
+      ? authHeader.slice(7).trim()
+      : undefined;
   const {
     data: { user },
     error: authError,
-  } = await supabase.auth.getUser();
+  } = await supabase.auth.getUser(bearer);
 
   if (authError || !user) {
     throw new Error("UNAUTHORIZED");
