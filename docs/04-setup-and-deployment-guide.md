@@ -70,16 +70,11 @@
    npm install
    npm run dev
    ```
-3. النشر على Vercel (Multi-Service عبر `vercel.json`):
-   - اربط مستودع GitHub مباشرة في Vercel (اترك **Root Directory** على جذر المستودع `.` ليقرأ `vercel.json` تلقائيًا).
-   - يدير `vercel.json` خدمتين في مشروع واحد:
-     - `web` (`apps/web`, Next.js): متاح للجمهور على `/(.*)`
-     - `solver` (`services/solver`, FastAPI + OR-Tools): خدمة داخلية مرتبطة بـ `web` عبر `SOLVER_URL`.
-   - أضف متغيرات البيئة (Supabase + `SOLVER_API_SECRET` اختياريًا) في Vercel Project Settings (دون تعيين `SOLVER_URL` يدويًا لأن Vercel يحقنه تلقائيًا).
-4. للتشغيل المحلي مع جميع الخدمات وحقن الربط تلقائيًا:
-   ```bash
-   vercel dev
-   ```
+3. النشر على Vercel (عبر `vercel.json`):
+   - اربط مستودع GitHub مباشرة في Vercel (اترك **Root Directory** على جذر المستودع `.` ليقرأ `vercel.json` تلقائيًا، والذي ينشر خدمة `web` في `apps/web` فقط).
+   - يعمل محرك الجداول الذكي المدمج في TypeScript تلقائيًا داخل Next.js دون الحاجة لاستضافة خدمة Python.
+   - أضف متغيرات البيئة الأساسية (Supabase + `NEXT_PUBLIC_SCHOOL_TIMEZONE=Africa/Cairo`) في Vercel Project Settings ثم أعد النشر.
+4. (اختياري) تشغيل محرك Python OR-Tools محليًا أو على خادم منفصل وتمرير `SOLVER_SERVICE_URL` عند الحاجة.
 
 ---
 
