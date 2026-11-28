@@ -24,7 +24,7 @@ export async function exportElementToA4Pdf(
     },
   });
 
-  const imgData = canvas.toDataURL("image/png");
+  const imgData = canvas.toDataURL("image/jpeg", 0.92);
   const pdf = new jsPDF({
     orientation,
     unit: "mm",
@@ -47,6 +47,6 @@ export async function exportElementToA4Pdf(
 
   const x = (pageWidth - renderW) / 2;
   const y = margin;
-  pdf.addImage(imgData, "PNG", x, y, renderW, renderH);
+  pdf.addImage(imgData, "JPEG", x, y, renderW, renderH);
   pdf.save(filename.endsWith(".pdf") ? filename : `${filename}.pdf`);
 }
