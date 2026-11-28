@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { BookPlus, Link2, Trash2 } from "lucide-react";
+import { sortClasses } from "@/lib/school-utils";
 import { createClient } from "@/lib/supabase/client";
 import type { Grade, SchoolClass, Subject, Teacher } from "@/types/database";
 
@@ -53,7 +54,7 @@ export default function SubjectsPage() {
     ]);
     setSubjects(sub ?? []);
     setGrades(gr ?? []);
-    setClasses(cl ?? []);
+    setClasses(sortClasses(cl ?? []));
     setTeachers(tc ?? []);
     setGradeSubjects(gs ?? []);
     setAssignments(asg ?? []);

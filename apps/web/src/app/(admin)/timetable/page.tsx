@@ -13,6 +13,7 @@ import {
   Trash2,
   Unlock,
 } from "lucide-react";
+import { sortClasses } from "@/lib/school-utils";
 import { createClient } from "@/lib/supabase/client";
 import type { DiagnosticIssue } from "@/lib/timetable-solver";
 import type {
@@ -91,7 +92,7 @@ export default function TimetablePage() {
     setVersions(ver ?? []);
     setDays(d ?? []);
     setPeriods(p ?? []);
-    setClasses(cl ?? []);
+    setClasses(sortClasses(cl ?? []));
     setTeachers(tc ?? []);
     setSubjects(sub ?? []);
 

@@ -97,3 +97,11 @@ export function formatTime12Ar(hhmmss: string): string {
   else if (h > 12) h -= 12;
   return `${String(h).padStart(2, "0")}:${m} ${suffix}`;
 }
+
+/** Primary classes first (by code), prep classes (code ending with ع) after them. */
+export function sortClasses<T extends { code: string }>(list: T[]): T[] {
+  const prep = (c: T) => (c.code.trim().endsWith("ع") ? 1 : 0);
+  return [...list].sort(
+    (a, b) => prep(a) - prep(b) || a.code.localeCompare(b.code, "en", { numeric: true })
+  );
+}

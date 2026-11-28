@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { FileDown, FileSpreadsheet, Printer } from "lucide-react";
+import { sortClasses } from "@/lib/school-utils";
 import { createClient } from "@/lib/supabase/client";
 import { exportRowsToExcel } from "@/lib/excel-helpers";
 import { exportElementToA4Pdf } from "@/lib/pdf-export";
@@ -48,7 +49,7 @@ export default function ReportsPage() {
     ]);
 
     if (st?.school_name) setSchoolName(st.school_name);
-    setClasses(cl ?? []);
+    setClasses(sortClasses(cl ?? []));
     setTeachers(tc ?? []);
     setSubjects(sub ?? []);
     setDays(d ?? []);

@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { Copy, Plus, Power, School } from "lucide-react";
+import { sortClasses } from "@/lib/school-utils";
 import { createClient } from "@/lib/supabase/client";
 import type { EducationalStage, Grade, SchoolClass } from "@/types/database";
 
@@ -45,7 +46,7 @@ export default function StructurePage() {
     ]);
     setStages(st ?? []);
     setGrades(gr ?? []);
-    setClasses((cl as SchoolClass[]) ?? []);
+    setClasses(sortClasses((cl as SchoolClass[]) ?? []));
     if (!gradeStageId && st?.[0]) setGradeStageId(st[0].id);
     if (!bulkGradeId && gr?.[0]) setBulkGradeId(gr[0].id);
     setLoading(false);
