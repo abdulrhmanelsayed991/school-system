@@ -59,6 +59,7 @@ export default function TimetablePage() {
   const [formSubjectId, setFormSubjectId] = useState("");
   const [formTeacherId, setFormTeacherId] = useState("");
   const [formLocked, setFormLocked] = useState(false);
+  const [formHalf, setFormHalf] = useState<"" | "1" | "2">("");
 
   // Version diff state
   const [compareTargetId, setCompareTargetId] = useState("");
@@ -228,6 +229,7 @@ export default function TimetablePage() {
         school_day_id: targetDayId,
         period_id: targetPeriodId,
         is_locked: dragEntry.is_locked,
+        half: dragEntry.half ?? null,
       }),
     });
     const data = await res.json();
@@ -249,6 +251,7 @@ export default function TimetablePage() {
     );
     setFormSubjectId(existing?.subject_id ?? subjects[0]?.id ?? "");
     setFormLocked(existing?.is_locked ?? false);
+    setFormHalf(existing?.half === 1 ? "1" : existing?.half === 2 ? "2" : "");
   };
 
   const saveSlotModal = async (e: React.FormEvent) => {
@@ -267,6 +270,7 @@ export default function TimetablePage() {
         school_day_id: editingSlot.dayId,
         period_id: editingSlot.periodId,
         is_locked: formLocked,
+        half: formHalf === "" ? null : Number(formHalf),
       }),
     });
     const data = await res.json();
@@ -513,12 +517,9 @@ export default function TimetablePage() {
                       </div>
                     </td>
                     {days.map((d) => {
-                      const cellEntry = filteredEntries.find(
-                        (e) => e.school_day_id === d.id && e.period_id === p.id
-                      );
-                      const subj = cellEntry ? subjectMap.get(cellEntry.subject_id) : null;
-                      const teach = cellEntry ? teacherMap.get(cellEntry.teacher_id) : null;
-                      const cls = cellEntry ? classMap.get(cellEntry.class_id) : null;
+                      const cellEntries = filteredEntries
+                        .filter((e) => e.school_day_id === d.id && e.period_id === p.id)
+                        .sort((a, b) => (a.half ?? 0) - (b.half ?? 0));
 
                       return (
                         <td
@@ -527,8 +528,14 @@ export default function TimetablePage() {
                           onDrop={() => handleDropToCell(d.id, p.id)}
                           className="h-20 min-w-24 border border-[var(--border-color)] p-1 align-top sm:min-w-32 sm:p-1.5"
                         >
-                          {cellEntry ? (
+                          <div className="flex h-full flex-col gap-1">
+                          {cellEntries.map((cellEntry) => {
+                            const subj = subjectMap.get(cellEntry.subject_id);
+                            const teach = teacherMap.get(cellEntry.teacher_id);
+                            const cls = classMap.get(cellEntry.class_id);
+                            return (
                             <div
+                              key={cellEntry.id}
                               draggable={!cellEntry.is_locked}
                               onDragStart={() => setDragEntry(cellEntry)}
                               onClick={() => openSlotEditor(d.id, p.id, cellEntry)}
@@ -563,17 +570,27 @@ export default function TimetablePage() {
                               <div className="mt-1 text-[11px] text-[var(--text-secondary)]">
                                 {viewMode === "class" ? teach?.full_name : `فصل ${cls?.code ?? ""}`}
                               </div>
+                              {cellEntry.half != null && (
+                                <div className="mt-0.5 text-[10px] font-semibold text-violet-600">
+                                  {cellEntry.half === 1 ? "النصف الأول" : "النصف الثاني"}
+                                </div>
+                              )}
                             </div>
-                          ) : (
+                            );
+                          })}
+                          {cellEntries.length < 2 && (
                             <button
                               type="button"
                               onClick={() => openSlotEditor(d.id, p.id)}
-                              className="flex h-full w-full items-center justify-center rounded-xl border border-dashed border-transparent text-slate-400 hover:border-blue-400 hover:text-blue-600"
-                              title="إضافة حصة يدويًا"
+                              className={`flex w-full items-center justify-center rounded-xl border border-dashed text-slate-400 hover:border-blue-400 hover:text-blue-600 ${
+                                cellEntries.length === 0 ? "h-full border-transparent" : "border-slate-300 py-0.5"
+                              }`}
+                              title={cellEntries.length === 0 ? "إضافة حصة يدويًا" : "إضافة نصف حصة"}
                             >
                               <Plus className="h-4 w-4" />
                             </button>
                           )}
+                          </div>
                         </td>
                       );
                     })}
@@ -675,6 +692,18 @@ export default function TimetablePage() {
                 {teachers.map((t) => (
                   <option key={t.id} value={t.id}>{t.full_name}</option>
                 ))}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">تقسيم الحصة</label>
+              <select
+                value={formHalf}
+                onChange={(e) => setFormHalf(e.target.value as "" | "1" | "2")}
+                className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+              >
+                <option value="">حصة كاملة</option>
+                <option value="1">النصف الأول</option>
+                <option value="2">النصف الثاني</option>
               </select>
             </div>
             <label className="flex items-center gap-2 text-sm">

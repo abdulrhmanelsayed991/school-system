@@ -216,6 +216,7 @@ describe("Manual Timetable Conflict Validator (Part 9)", () => {
         is_cancelled: false,
         cancellation_reason: null,
         notes: null,
+        half: null,
       },
     ];
 

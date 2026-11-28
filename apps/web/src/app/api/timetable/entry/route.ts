@@ -15,6 +15,7 @@ const upsertSchema = z.object({
   is_locked: z.boolean().optional(),
   is_cancelled: z.boolean().optional(),
   cancellation_reason: z.string().nullable().optional(),
+  half: z.union([z.literal(1), z.literal(2)]).nullable().optional(),
 });
 
 export async function POST(req: Request) {
@@ -83,6 +84,7 @@ export async function POST(req: Request) {
           teacher_id: cand.teacher_id,
           school_day_id: cand.school_day_id,
           period_id: cand.period_id,
+          half: cand.half ?? oldEntry?.half ?? null,
           is_locked: cand.is_locked ?? oldEntry?.is_locked ?? false,
           is_cancelled: cand.is_cancelled ?? false,
           cancellation_reason: cand.cancellation_reason ?? null,
@@ -102,6 +104,7 @@ export async function POST(req: Request) {
           teacher_id: cand.teacher_id,
           school_day_id: cand.school_day_id,
           period_id: cand.period_id,
+          half: cand.half ?? null,
           is_locked: cand.is_locked ?? false,
           is_cancelled: cand.is_cancelled ?? false,
           cancellation_reason: cand.cancellation_reason ?? null,

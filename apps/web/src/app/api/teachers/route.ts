@@ -22,6 +22,7 @@ const patchTeacherSchema = z.object({
   weekly_quota: z.number().int().min(0).max(48).optional(),
   max_daily_periods: z.number().int().min(1).max(12).optional(),
   is_active: z.boolean().optional(),
+  email: z.string().email("بريد إلكتروني غير صالح").optional(),
   new_password: z.string().min(6).optional(),
   subject_ids: z.array(z.string().uuid()).optional(),
 });
@@ -166,6 +167,8 @@ export async function PATCH(req: Request) {
     if (d.max_daily_periods !== undefined) updates.max_daily_periods = d.max_daily_periods;
     if (d.is_active !== undefined) updates.is_active = d.is_active;
 
+    if (d.email !== undefined) updates.email = d.email.trim().toLowerCase();
+
     if (Object.keys(updates).length > 0) {
       const { error: updErr } = await service
         .from("teachers")
@@ -182,6 +185,20 @@ export async function PATCH(req: Request) {
 
       if (Object.keys(profUpdates).length > 0) {
         await service.from("profiles").update(profUpdates).eq("id", existing.profile_id);
+      }
+
+      if (d.email !== undefined) {
+        await service
+          .from("profiles")
+          .update({ email: d.email.trim().toLowerCase() })
+          .eq("id", existing.profile_id);
+        const { error: emErr } = await service.auth.admin.updateUserById(
+          existing.profile_id,
+          { email: d.email.trim().toLowerCase(), email_confirm: true }
+        );
+        if (emErr) {
+          return NextResponse.json({ error: emErr.message }, { status: 400 });
+        }
       }
 
       if (d.new_password) {

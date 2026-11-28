@@ -13,6 +13,7 @@ export interface EntryCandidate {
   teacher_id: string;
   school_day_id: string;
   period_id: string;
+  half?: number | null; // NULL/undefined = full period, 1 = first half, 2 = second half
 }
 
 export interface ConflictResult {
@@ -78,12 +79,24 @@ export function validateManualTimetableChange(params: {
 
   const otherEntries = existingEntries.filter((e) => e.id !== candidate.id && !e.is_cancelled);
 
+  // Split-period rule: two entries may share a slot only when they are
+  // opposite halves (1 and 2) of the SAME class. A full-period entry
+  // conflicts with anything in the slot.
+  const sameHalfOrFull = (a: number | null | undefined, b: number | null | undefined) =>
+    a == null || b == null || a === b;
+
   // Check teacher double-booking
   const teacherConflict = otherEntries.find(
     (e) =>
       e.teacher_id === candidate.teacher_id &&
       e.school_day_id === candidate.school_day_id &&
-      e.period_id === candidate.period_id
+      e.period_id === candidate.period_id &&
+      !(
+        e.class_id === candidate.class_id &&
+        e.half != null &&
+        candidate.half != null &&
+        e.half !== candidate.half
+      )
   );
   if (teacherConflict) {
     reasons.push(`تعارض مدرس: ${teacher?.full_name ?? "المدرس"} لديه حصة أخرى في نفس التوقيت.`);
@@ -94,7 +107,8 @@ export function validateManualTimetableChange(params: {
     (e) =>
       e.class_id === candidate.class_id &&
       e.school_day_id === candidate.school_day_id &&
-      e.period_id === candidate.period_id
+      e.period_id === candidate.period_id &&
+      sameHalfOrFull(e.half, candidate.half)
   );
   if (classConflict) {
     reasons.push("تعارض فصل: هذا الفصل لديه حصة أخرى مسجلة في نفس اليوم والحصة.");

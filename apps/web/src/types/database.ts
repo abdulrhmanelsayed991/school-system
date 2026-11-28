@@ -156,6 +156,7 @@ export interface TimetableEntry {
   is_cancelled: boolean;
   cancellation_reason: string | null;
   notes: string | null;
+  half: number | null;
 }
 
 export interface Holiday {
