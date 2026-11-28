@@ -53,6 +53,13 @@ export async function updateSession(request: NextRequest) {
   const isPublic = PUBLIC_PATHS.some((p) => pathname.startsWith(p));
   const isApi = pathname.startsWith("/api/");
 
+  // The standalone teacher app (PWA / Android shell) does its own sign-in
+  // against Supabase, so its files must never be redirected by the admin guard.
+  const isStandaloneApp = pathname === "/app" || pathname.startsWith("/app/");
+  if (isStandaloneApp) {
+    return response;
+  }
+
   if (!user && !isPublic && !isApi) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
