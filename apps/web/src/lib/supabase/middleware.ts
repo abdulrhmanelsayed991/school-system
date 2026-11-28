@@ -1,7 +1,16 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/forgot-password", "/auth/callback"];
+const PUBLIC_PATHS = [
+  "/login",
+  "/forgot-password",
+  "/auth/callback",
+  "/teacher/login",
+  "/teacher/manifest.webmanifest",
+  "/teacher/sw.js",
+  "/teacher/logo.svg",
+  "/teacher/icon-",
+];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -57,6 +66,11 @@ export async function updateSession(request: NextRequest) {
       .eq("id", user.id)
       .maybeSingle();
 
+    const isTeacherApp = pathname === "/teacher" || pathname.startsWith("/teacher/");
+    const teacherOk = isTeacherApp && !!profile && profile.role === "teacher" && profile.is_active;
+    if (teacherOk) {
+      return response;
+    }
     if (!profile || profile.role !== "admin" || !profile.is_active) {
       if (!pathname.startsWith("/unauthorized") && !isPublic) {
         const unauthUrl = request.nextUrl.clone();
