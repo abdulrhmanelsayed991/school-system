@@ -185,7 +185,7 @@ export async function POST(req: Request) {
         answer: `المدرسون المتاحون يوم ${matchedDay.name_ar} في ${matchedPeriod.name_ar} (${freeTeachers.length} مدرسًا):`,
         rows: freeTeachers.map((t) => ({
           المدرس: t.full_name,
-          عدد الحصص الأسبوعي: t.weekly_quota,
+          "عدد الحصص الأسبوعي": t.weekly_quota,
           الهاتف: t.phone ?? "—",
         })),
         requires_confirmation: false,
