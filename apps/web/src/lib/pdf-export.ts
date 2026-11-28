@@ -14,6 +14,14 @@ export async function exportElementToA4Pdf(
     scale: 2,
     useCORS: true,
     backgroundColor: "#ffffff",
+    onclone: (doc) => {
+      // Tailwind v4 uses oklch()/lab() colors which html2canvas cannot parse.
+      // The sheet is fully inline-styled, so drop all stylesheets in the clone.
+      doc.querySelectorAll('style, link[rel="stylesheet"]').forEach((n) => n.remove());
+      doc.documentElement.style.background = "#ffffff";
+      doc.body.style.background = "#ffffff";
+      doc.body.style.color = "#0f172a";
+    },
   });
 
   const imgData = canvas.toDataURL("image/png");

@@ -45,7 +45,11 @@ export default function ReportsPage() {
       supabase.from("subjects").select("*").eq("is_active", true),
       supabase.from("school_days").select("*").eq("is_school_day", true).order("sort_order"),
       supabase.from("periods").select("*").eq("is_active", true).order("sort_order"),
-      supabase.from("timetable_versions").select("*").eq("status", "published").maybeSingle(),
+      supabase
+        .from("timetable_versions")
+        .select("*")
+        .order("status", { ascending: true })
+        .order("created_at", { ascending: false }),
     ]);
 
     if (st?.school_name) setSchoolName(st.school_name);
@@ -56,12 +60,14 @@ export default function ReportsPage() {
     setPeriods(p ?? []);
     if (!targetId && cl?.[0]) setTargetId(cl[0].id);
 
-    if (ver) {
-      setVersionTitle(ver.title);
+    const verList = (ver ?? []) as { id: string; title: string; status: string }[];
+    const chosen = verList.find((v) => v.status === "published") ?? verList[0];
+    if (chosen) {
+      setVersionTitle(chosen.title);
       const { data: ent } = await supabase
         .from("timetable_entries")
         .select("*")
-        .eq("version_id", ver.id)
+        .eq("version_id", chosen.id)
         .eq("is_cancelled", false);
       setEntries(ent ?? []);
     }
@@ -210,63 +216,93 @@ export default function ReportsPage() {
         </select>
       </div>
 
-      {/* Printable A4 RTL Sheet */}
+      {/* Printable A4 RTL Sheet (inline hex styles only so html2canvas can render it) */}
       <div
         ref={printRef}
-        className="print-container rounded-2xl border border-[var(--border-color)] bg-white p-6 text-slate-900 shadow-xs"
+        dir="rtl"
+        className="print-container"
+        style={{
+          background: "#ffffff",
+          color: "#0f172a",
+          padding: 24,
+          borderRadius: 16,
+          border: "1px solid #e2e8f0",
+          fontFamily: "inherit",
+        }}
       >
-        <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-3">
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            borderBottom: "1px solid #e2e8f0",
+            paddingBottom: 12,
+            marginBottom: 16,
+          }}
+        >
           <div>
-            <h3 className="text-xl font-bold">{schoolName}</h3>
-            <p className="text-sm font-semibold text-blue-700">{reportHeading}</p>
+            <h3 style={{ fontSize: 20, fontWeight: 700, margin: 0 }}>{schoolName}</h3>
+            <p style={{ fontSize: 14, fontWeight: 600, color: "#1d4ed8", margin: "4px 0 0" }}>
+              {reportHeading}
+            </p>
           </div>
-          <div className="text-left text-xs text-slate-600">
+          <div style={{ fontSize: 12, color: "#475569", textAlign: "left" }}>
             <div>النسخة: {versionTitle}</div>
             <div>التاريخ: {new Date().toLocaleDateString("ar-EG")}</div>
           </div>
         </div>
 
-        <table className="w-full border-collapse text-center text-xs">
+        <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "center", fontSize: 12 }}>
           <thead>
-            <tr className="bg-slate-900 text-white">
-              <th className="border border-slate-700 p-2">الحصة / التوقيت</th>
+            <tr style={{ background: "#0f172a", color: "#ffffff" }}>
+              <th style={{ border: "1px solid #334155", padding: 8 }}>الحصة / التوقيت</th>
               {days.map((d) => (
-                <th key={d.id} className="border border-slate-700 p-2">{d.name_ar}</th>
+                <th key={d.id} style={{ border: "1px solid #334155", padding: 8 }}>{d.name_ar}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {periods.map((p) => (
-              <tr key={p.id} className={p.is_break ? "bg-amber-50 font-semibold" : ""}>
-                <td className="border border-slate-300 p-2 font-bold">
+              <tr key={p.id} style={p.is_break ? { background: "#fffbeb", fontWeight: 600 } : undefined}>
+                <td style={{ border: "1px solid #cbd5e1", padding: 8, fontWeight: 700 }}>
                   <div>{p.name_ar}</div>
-                  <div className="text-[10px] text-slate-500">
+                  <div style={{ fontSize: 10, color: "#64748b" }}>
                     {p.start_time.slice(0, 5)} – {p.end_time.slice(0, 5)}
                   </div>
                 </td>
                 {p.is_break ? (
-                  <td colSpan={days.length} className="border border-slate-300 p-2">
+                  <td colSpan={days.length} style={{ border: "1px solid #cbd5e1", padding: 8 }}>
                     استراحة
                   </td>
                 ) : (
                   days.map((d) => {
-                    const cell = filtered.find(
-                      (e) => e.school_day_id === d.id && e.period_id === p.id
-                    );
+                    const cells = filtered
+                      .filter((e) => e.school_day_id === d.id && e.period_id === p.id)
+                      .sort(
+                        (x, y) =>
+                          ((x as { half?: number | null }).half ?? 0) -
+                          ((y as { half?: number | null }).half ?? 0)
+                      );
                     return (
-                      <td key={d.id} className="border border-slate-300 p-2">
-                        {cell ? (
-                          <div>
-                            <div className="font-bold">{subjectMap.get(cell.subject_id)}</div>
-                            <div className="text-[11px] text-slate-600">
-                              {targetType === "class"
-                                ? teacherMap.get(cell.teacher_id)
-                                : `فصل ${classMap.get(cell.class_id)?.code ?? ""}`}
-                            </div>
-                          </div>
-                        ) : (
-                          "—"
-                        )}
+                      <td key={d.id} style={{ border: "1px solid #cbd5e1", padding: 8 }}>
+                        {cells.length > 0
+                          ? cells.map((cell) => {
+                              const half = (cell as { half?: number | null }).half;
+                              return (
+                                <div key={cell.id} style={{ marginBottom: cells.length > 1 ? 4 : 0 }}>
+                                  <div style={{ fontWeight: 700 }}>
+                                    {subjectMap.get(cell.subject_id)}
+                                    {half ? (half === 1 ? " (النصف الأول)" : " (النصف الثاني)") : ""}
+                                  </div>
+                                  <div style={{ fontSize: 11, color: "#475569" }}>
+                                    {targetType === "class"
+                                      ? teacherMap.get(cell.teacher_id)
+                                      : `فصل ${classMap.get(cell.class_id)?.code ?? ""}`}
+                                  </div>
+                                </div>
+                              );
+                            })
+                          : "—"}
                       </td>
                     );
                   })
