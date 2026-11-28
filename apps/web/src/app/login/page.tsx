@@ -30,27 +30,19 @@ export default function LoginPage() {
         return;
       }
 
-      const { data: profile, error: profileErr } = await supabase
-        .from("profiles")
-        .select("role, is_active")
-        .eq("id", data.user.id)
-        .maybeSingle();
+      const verifyRes = await fetch("/api/auth/verify-admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ access_token: data.session?.access_token }),
+      });
+      const verifyData = await verifyRes.json();
 
-      if (profileErr) {
+      if (!verifyRes.ok || !verifyData.ok) {
         await supabase.auth.signOut();
-        setError(`تعذر قراءة ملف الحساب من قاعدة البيانات (${profileErr.message}). تأكد من تنفيذ ملفات SQL Migrations في Supabase.`);
-        return;
-      }
-
-      if (!profile) {
-        await supabase.auth.signOut();
-        setError("تم التحقق من كلمة المرور لكن هذا الحساب غير مضاف في جدول profiles كمدير بعد.");
-        return;
-      }
-
-      if (profile.role !== "admin" || !profile.is_active) {
-        await supabase.auth.signOut();
-        setError("هذا الحساب مخصص للمدرسين أو غير مفعل. لوحة الويب مخصصة لإدارة المدرسة فقط.");
+        setError(
+          verifyData.error ??
+            "هذا الحساب مخصص للمدرسين أو غير مفعل. لوحة الويب مخصصة لإدارة المدرسة فقط."
+        );
         return;
       }
 
