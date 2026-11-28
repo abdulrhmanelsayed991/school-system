@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#06090F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>مدرستي · لوحة الإدارة</title>
+<link rel="icon" href="/madrasty/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/madrasty/app.css">
+</head>
+<body>
+<div class="aura aura-a"></div>
+<div class="aura aura-b"></div>
+
+<div id="splash" class="splash">
+  <div class="mark big"><img src="/madrasty/logo.svg" alt=""></div>
+  <div class="splash-title">مدرستي</div>
+  <div class="splash-sub">لوحة إدارة المدرسة</div>
+  <div class="spinner"></div>
+</div>
+
+<section id="login" class="screen login hidden">
+  <div class="login-head">
+    <div class="mark"><img src="/madrasty/logo.svg" alt=""></div>
+    <h1>مدرستي</h1>
+    <p>دخول الإدارة لإدارة المدرسة</p>
+  </div>
+  <form id="loginForm" class="card form">
+    <div class="field">
+      <span class="field-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span>
+      <input id="email" type="email" inputmode="email" dir="ltr" placeholder="name@school.com" autocomplete="username" required>
+      <label for="email">البريد الإلكتروني</label>
+    </div>
+    <div class="field">
+      <span class="field-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+      <input id="password" type="password" placeholder=" " autocomplete="current-password" required>
+      <label for="password">كلمة المرور</label>
+      <button type="button" id="eye" class="eye" aria-label="إظهار كلمة المرور"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </div>
+    <div id="loginErr" class="err hidden"></div>
+    <button id="loginBtn" class="primary" type="submit">دخول</button>
+  </form>
+  <p class="foot">مدرسة عزبة اليمن للتعليم الأساسي</p>
+</section>
+
+<main id="app" class="screen hidden">
+  <header class="topbar">
+    <div class="who">
+      <div class="avatar" id="avatar">م</div>
+      <div class="who-text"><span class="hi">لوحة الإدارة</span><span class="name" id="tName">—</span></div>
+    </div>
+    <div class="mark tiny"><img src="/madrasty/logo.svg" alt=""></div>
+  </header>
+
+  <div id="banner" class="banner hidden"></div>
+
+  <!-- dashboard -->
+  <section id="view-home" class="view">
+    <div class="stats" id="stats"></div>
+    <div id="versionCard"></div>
+    <div class="section-title"><h2>آخر الحصص المضافة</h2></div>
+    <div id="recent" class="list"></div>
+  </section>
+
+  <!-- teachers -->
+  <section id="view-teachers" class="view hidden">
+    <div class="searchbar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="teacherSearch" placeholder="ابحث باسم المدرس أو البريد">
+    </div>
+    <div id="teacherList" class="list"></div>
+  </section>
+
+  <!-- timetable -->
+  <section id="view-timetable" class="view hidden">
+    <div class="daychips" id="classChips"></div>
+    <div class="daychips" id="dayChips"></div>
+    <div id="ttList" class="list"></div>
+  </section>
+
+  <!-- more -->
+  <section id="view-more" class="view hidden">
+    <div class="card rows">
+      <div class="kv"><span>المدرسة</span><b>مدرسة عزبة اليمن</b></div>
+      <div class="kv"><span>نسخة الجدول</span><b id="verName">—</b></div>
+      <div class="kv"><span>حالة النسخة</span><b id="verStatus">—</b></div>
+      <div class="kv"><span>عدد الحصص</span><b id="verEntries">—</b></div>
+    </div>
+    <button id="publishBtn" class="primary wide">نشر الجدول للمدرسين</button>
+    <a class="ghost wide" href="https://school-system-nine-cyan.vercel.app/" target="_blank" rel="noopener">فتح الموقع الكامل</a>
+    <button id="refreshBtn" class="ghost">تحديث البيانات</button>
+    <button id="logoutBtn" class="danger">تسجيل الخروج</button>
+    <p class="foot small">مدرستي · الإصدار 1.0</p>
+  </section>
+
+  <nav class="tabbar">
+    <button data-view="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11 12 4l8 7v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/></svg><span>لوحة</span></button>
+    <button data-view="teachers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.4 2.9-5.5 6.5-5.5s6.5 2.1 6.5 5.5"/><path d="M17 11a3 3 0 1 0 0-6"/><path d="M18 20c0-2.4-.8-4.1-2.2-5.1"/></svg><span>المدرسون</span></button>
+    <button data-view="timetable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="4"/><path d="M8 2v4M16 2v4M3 10h18"/></svg><span>الجدول</span></button>
+    <button data-view="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>المزيد</span></button>
+  </nav>
+</main>
+
+<div id="sheet" class="sheet hidden">
+  <div class="sheet-backdrop"></div>
+  <div class="sheet-body">
+    <div class="sheet-grip"></div>
+    <div id="sheetContent"></div>
+  </div>
+</div>
+
+<script src="/madrasty/app.js"></script>
+</body>
+</html>

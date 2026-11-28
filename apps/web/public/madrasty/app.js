@@ -1,0 +1,379 @@
+/* مدرستي — admin app */
+(function () {
+  'use strict';
+
+  var SB_URL = 'https://emmscqfcmjuwvvmomgnb.supabase.co';
+  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVtbXNjcWZjbWp1d3Z2bW9tZ25iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MTYzMTEsImV4cCI6MjExMTM5MjMxMX0.2jarDmqv_SsvExXsoycbQof84drAQMqY9Dpiybqe4bg';
+  var LS_SESSION = 'ms.session';
+  var LS_CACHE = 'ms.cache';
+
+  var state = { session: null, data: null, view: 'home', classId: null, dayId: null };
+
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  function readSession() { try { return JSON.parse(localStorage.getItem(LS_SESSION) || 'null'); } catch (e) { return null; } }
+  function saveSession(s) { state.session = s; try { localStorage.setItem(LS_SESSION, JSON.stringify(s)); } catch (e) {} }
+  function clearSession() { state.session = null; try { localStorage.removeItem(LS_SESSION); localStorage.removeItem(LS_CACHE); } catch (e) {} }
+
+  function req(path, opts) {
+    opts = opts || {};
+    var headers = Object.assign({ apikey: SB_KEY, 'Content-Type': 'application/json' }, opts.headers || {});
+    if (opts.token) headers.Authorization = 'Bearer ' + opts.token;
+    if (opts.prefer) headers.Prefer = opts.prefer;
+    return fetch(SB_URL + path, {
+      method: opts.method || 'GET',
+      headers: headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var json = null;
+        try { json = t ? JSON.parse(t) : null; } catch (e) {}
+        if (!r.ok) {
+          var err = new Error((json && (json.message || json.error_description || json.error)) || ('HTTP ' + r.status));
+          err.status = r.status;
+          throw err;
+        }
+        return json;
+      });
+    });
+  }
+
+  function refresh() {
+    if (!state.session || !state.session.refresh_token) return Promise.reject(new Error('no_session'));
+    return req('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: state.session.refresh_token } })
+      .then(function (s) { saveSession(s); return s; });
+  }
+
+  function authReq(path, opts) {
+    if (!state.session) return Promise.reject(new Error('no_session'));
+    var fresh = state.session.expires_at && state.session.expires_at * 1000 - Date.now() > 60000;
+    var p = fresh ? Promise.resolve(state.session) : refresh().catch(function () { return state.session; });
+    return p.then(function (s) {
+      return req(path, Object.assign({ token: s.access_token }, opts || {})).catch(function (e) {
+        if (e.status === 401) return refresh().then(function (s2) { return req(path, Object.assign({ token: s2.access_token }, opts || {})); });
+        throw e;
+      });
+    });
+  }
+
+  function login(email, password) {
+    return req('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: email, password: password } })
+      .then(function (s) { saveSession(s); return s; });
+  }
+
+  /* ---------- data ---------- */
+  function loadData() {
+    var uid = state.session.user.id;
+    return authReq('/rest/v1/profiles?select=full_name,role,is_active&id=eq.' + uid)
+      .then(function (profiles) {
+        var profile = profiles && profiles[0];
+        if (!profile || profile.role !== 'admin' || !profile.is_active) {
+          var e = new Error('not_admin'); e.code = 'not_admin'; throw e;
+        }
+        return Promise.all([
+          authReq('/rest/v1/teachers?select=id,full_name,email,weekly_quota,is_active&order=full_name'),
+          authReq('/rest/v1/teacher_subjects?select=teacher_id,subject_id'),
+          authReq('/rest/v1/subjects?select=id,name_ar,color_hex&order=name_ar'),
+          authReq('/rest/v1/classes?select=id,code,full_name&order=code'),
+          authReq('/rest/v1/school_days?select=id,name_ar,day_of_week,sort_order&is_school_day=eq.true&order=sort_order'),
+          authReq('/rest/v1/periods?select=id,name_ar,start_time,end_time,is_break,sort_order&is_active=eq.true&order=sort_order'),
+          authReq('/rest/v1/timetable_versions?select=id,title,status,created_at,published_at&order=created_at.desc&limit=5')
+        ]).then(function (r) {
+          var versions = r[6] || [];
+          var current = versions.filter(function (v) { return v.status === 'published'; })[0] || versions[0] || null;
+          var entriesP = current
+            ? authReq('/rest/v1/timetable_entries?select=id,class_id,subject_id,teacher_id,school_day_id,period_id,half,is_cancelled&version_id=eq.' + current.id)
+            : Promise.resolve([]);
+          return entriesP.then(function (entries) {
+            var data = {
+              profile: profile,
+              teachers: r[0] || [], teacherSubjects: r[1] || [], subjects: r[2] || [],
+              classes: r[3] || [], days: r[4] || [], periods: r[5] || [],
+              versions: versions, current: current, entries: entries || [],
+              synced_at: Date.now()
+            };
+            try { localStorage.setItem(LS_CACHE, JSON.stringify(data)); } catch (e) {}
+            return data;
+          });
+        });
+      });
+  }
+
+  /* ---------- helpers ---------- */
+  function byId(list) { var m = {}; (list || []).forEach(function (x) { m[x.id] = x; }); return m; }
+  function hhmm(t) { return t ? String(t).slice(0, 5) : ''; }
+
+  /* ---------- render ---------- */
+  function renderStats() {
+    var d = state.data;
+    var activeTeachers = d.teachers.filter(function (t) { return t.is_active; }).length;
+    var activeEntries = d.entries.filter(function (e) { return !e.is_cancelled; }).length;
+    var cards = [
+      { n: activeTeachers, l: 'مدرس', gold: true, ic: '<path d="M9 8a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Z"/><path d="M2.5 20c0-3.4 2.9-5.5 6.5-5.5s6.5 2.1 6.5 5.5"/>' },
+      { n: d.classes.length, l: 'فصل', ic: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18"/>' },
+      { n: d.subjects.length, l: 'مادة', ic: '<path d="M4 5h7v14H4z"/><path d="M13 5h7v14h-7z"/>' },
+      { n: activeEntries, l: 'حصة في الجدول', gold: true, ic: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>' }
+    ];
+    $('#stats').innerHTML = cards.map(function (c) {
+      return '<div class="stat' + (c.gold ? ' gold' : '') + '"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">' + c.ic + '</svg></span>' +
+        '<div class="n">' + c.n + '</div><div class="l">' + c.l + '</div></div>';
+    }).join('');
+  }
+
+  function renderVersion() {
+    var v = state.data.current;
+    if (!v) {
+      $('#versionCard').innerHTML = '<div class="ver-card"><h3>لا يوجد جدول</h3><div class="sub">ابدأ من الموقع الكامل</div></div>';
+      return;
+    }
+    var isPub = v.status === 'published';
+    $('#versionCard').innerHTML = '<div class="ver-card">' +
+      '<h3>' + v.title + '</h3>' +
+      '<div class="sub">' + (isPub ? 'منشور للمدرسين' : 'مسودة — مش ظاهر للمدرسين') + '</div>' +
+      '<div class="state' + (isPub ? '' : ' draft') + '">' + (isPub ? '✓ منشور' : '• مسودة') + '</div>' +
+      (isPub ? '' : '<button class="primary" style="margin-top:14px;width:100%" onclick="window.__publish()">نشر الجدول الآن</button>') +
+    '</div>';
+  }
+
+  function renderRecent() {
+    var d = state.data;
+    var subs = byId(d.subjects), cls = byId(d.classes), tch = byId(d.teachers);
+    var list = d.entries.filter(function (e) { return !e.is_cancelled; }).slice(-6).reverse();
+    $('#recent').innerHTML = list.length ? list.map(function (e) {
+      var s = subs[e.subject_id] || {}, c = cls[e.class_id] || {}, t = tch[e.teacher_id] || {};
+      return '<div class="row" style="--dot:' + (s.color_hex || '#3B4A66') + '">' +
+        '<div class="time-col"><span class="p-num">فصل</span><span class="p-time">' + (c.code || '—') + '</span></div>' +
+        '<div class="row-main"><div class="row-subject"><span class="dot"></span>' + (s.name_ar || 'مادة') + '</div>' +
+        '<div class="row-meta"><span>' + (t.full_name || '—') + '</span></div></div></div>';
+    }).join('') : '<div class="empty-state">لسه مفيش حصص.</div>';
+  }
+
+  function renderTeachers() {
+    var q = ($('#teacherSearch').value || '').trim();
+    var d = state.data;
+    var subs = byId(d.subjects);
+    var counts = {};
+    d.entries.forEach(function (e) { if (!e.is_cancelled) counts[e.teacher_id] = (counts[e.teacher_id] || 0) + 1; });
+    var list = d.teachers.filter(function (t) {
+      if (!q) return true;
+      return (t.full_name || '').indexOf(q) >= 0 || (t.email || '').toLowerCase().indexOf(q.toLowerCase()) >= 0;
+    });
+    $('#teacherList').innerHTML = list.length ? list.map(function (t) {
+      var initial = (t.full_name || '؟').trim().charAt(0);
+      return '<button class="tcard" data-teacher="' + t.id + '">' +
+        '<span class="av">' + initial + '</span>' +
+        '<span class="info"><span class="nm">' + t.full_name + '</span><span class="em">' + (t.email || '') + '</span></span>' +
+        '<span class="badge">' + (counts[t.id] || 0) + ' حصة</span>' +
+      '</button>';
+    }).join('') : '<div class="empty-state">مفيش نتائج.</div>';
+    $$('#teacherList .tcard').forEach(function (b) {
+      b.addEventListener('click', function () { openTeacher(b.getAttribute('data-teacher')); });
+    });
+  }
+
+  function openTeacher(id) {
+    var d = state.data;
+    var t = d.teachers.filter(function (x) { return x.id === id; })[0];
+    if (!t) return;
+    var subs = byId(d.subjects);
+    var mine = d.teacherSubjects.filter(function (x) { return x.teacher_id === id; })
+      .map(function (x) { return (subs[x.subject_id] || {}).name_ar; }).filter(Boolean);
+    var count = d.entries.filter(function (e) { return e.teacher_id === id && !e.is_cancelled; }).length;
+    $('#sheetContent').innerHTML =
+      '<h3>' + t.full_name + '</h3>' +
+      '<div class="sub">' + (t.email || '') + '</div>' +
+      '<div class="rows" style="padding:0;margin-bottom:10px">' +
+        '<div class="kv"><span>الحصص في الجدول</span><b>' + count + '</b></div>' +
+        '<div class="kv"><span>النصاب الأسبوعي</span><b>' + (t.weekly_quota || 0) + '</b></div>' +
+        '<div class="kv"><span>الحالة</span><b>' + (t.is_active ? 'نشط' : 'موقوف') + '</b></div>' +
+      '</div>' +
+      '<div class="section-title" style="margin:6px 0 4px"><h2 style="font-size:13px">المواد</h2></div>' +
+      '<div class="chips">' + (mine.length ? mine.map(function (n) { return '<span class="chip2">' + n + '</span>'; }).join('') : '<span class="chip2">مفيش مواد</span>') + '</div>' +
+      '<p class="foot small">تعديل بيانات المدرس من الموقع الكامل</p>';
+    $('#sheet').classList.remove('hidden');
+  }
+
+  function renderTimetable() {
+    var d = state.data;
+    if (!state.classId) state.classId = (d.classes[0] || {}).id;
+    if (!state.dayId) {
+      var today = new Date().getDay();
+      var m = d.days.filter(function (x) { return x.day_of_week === today; })[0];
+      state.dayId = (m || d.days[0] || {}).id;
+    }
+    $('#classChips').innerHTML = d.classes.map(function (c) {
+      return '<button class="daychip' + (c.id === state.classId ? ' on' : '') + '" data-class="' + c.id + '">' + c.code + '</button>';
+    }).join('');
+    $('#dayChips').innerHTML = d.days.map(function (x) {
+      return '<button class="daychip' + (x.id === state.dayId ? ' on' : '') + '" data-day="' + x.id + '">' + x.name_ar + '</button>';
+    }).join('');
+    $$('#classChips .daychip').forEach(function (b) { b.addEventListener('click', function () { state.classId = b.getAttribute('data-class'); renderTimetable(); }); });
+    $$('#dayChips .daychip').forEach(function (b) { b.addEventListener('click', function () { state.dayId = b.getAttribute('data-day'); renderTimetable(); }); });
+
+    var subs = byId(d.subjects), tch = byId(d.teachers), per = byId(d.periods);
+    var order = {}; d.periods.forEach(function (p, i) { order[p.id] = p.sort_order != null ? p.sort_order : i; });
+    var list = d.entries.filter(function (e) { return e.class_id === state.classId && e.school_day_id === state.dayId && !e.is_cancelled; })
+      .sort(function (a, b) { return (order[a.period_id] || 0) - (order[b.period_id] || 0) || (a.half || 0) - (b.half || 0); });
+
+    $('#ttList').innerHTML = list.length ? list.map(function (e) {
+      var s = subs[e.subject_id] || {}, t = tch[e.teacher_id] || {}, p = per[e.period_id] || {};
+      var half = e.half ? '<span class="tag half">' + (e.half === 1 ? 'نصف أول' : 'نصف تاني') + '</span>' : '';
+      return '<div class="row" style="--dot:' + (s.color_hex || '#3B4A66') + '">' +
+        '<div class="time-col"><span class="p-num">' + (p.name_ar || '').replace('الحصة ', '') + '</span>' +
+        '<span class="p-time">' + hhmm(p.start_time) + '</span><span class="p-end">' + hhmm(p.end_time) + '</span></div>' +
+        '<div class="row-main"><div class="row-subject"><span class="dot"></span>' + (s.name_ar || 'مادة') + '</div>' +
+        '<div class="row-meta"><span>' + (t.full_name || '—') + '</span>' + half + '</div></div></div>';
+    }).join('') : '<div class="empty-state"><span class="ico">📭</span>مفيش حصص في اليوم ده.</div>';
+  }
+
+  function renderMore() {
+    var v = state.data.current;
+    $('#verName').textContent = v ? v.title : '—';
+    $('#verStatus').textContent = v ? (v.status === 'published' ? 'منشور' : 'مسودة') : '—';
+    $('#verEntries').textContent = state.data.entries.filter(function (e) { return !e.is_cancelled; }).length;
+    $('#publishBtn').classList.toggle('hidden', !v || v.status === 'published');
+  }
+
+  function render() {
+    var name = (state.data.profile && state.data.profile.full_name) || 'الإدارة';
+    $('#tName').textContent = name;
+    $('#avatar').textContent = 'م';
+    renderStats(); renderVersion(); renderRecent(); renderTeachers(); renderTimetable(); renderMore();
+  }
+
+  /* ---------- publish ---------- */
+  function findConflicts(entries) {
+    var slots = {};
+    entries.forEach(function (e) {
+      if (e.is_cancelled) return;
+      ['c|' + e.class_id, 't|' + e.teacher_id].forEach(function (k) {
+        var key = k + '|' + e.school_day_id + '|' + e.period_id;
+        var s = slots[key] || (slots[key] = { full: 0, halves: {} });
+        if (e.half == null) s.full++; else s.halves[e.half] = 1;
+      });
+    });
+    return Object.keys(slots).filter(function (k) {
+      var s = slots[k], hn = Object.keys(s.halves).length;
+      return (s.full > 0 && hn > 0) || s.full > 1 || hn > 2;
+    });
+  }
+
+  function publish() {
+    var v = state.data.current;
+    if (!v) return;
+    var conflicts = findConflicts(state.data.entries);
+    if (conflicts.length) {
+      setBanner('مش هينفع النشر: فيه ' + conflicts.length + ' تعارض في الجدول. افتح الموقع الكامل للإصلاح.');
+      return;
+    }
+    if (!window.confirm('تنشر "' + v.title + '" للمدرسين؟ هيظهر لهم على طول.')) return;
+    var prev = state.data.versions.filter(function (x) { return x.status === 'published' && x.id !== v.id; })[0];
+    var chain = Promise.resolve();
+    if (prev) chain = authReq('/rest/v1/timetable_versions?id=eq.' + prev.id, { method: 'PATCH', body: { status: 'archived' }, prefer: 'return=minimal' });
+    chain.then(function () {
+      return authReq('/rest/v1/timetable_versions?id=eq.' + v.id, {
+        method: 'PATCH',
+        body: { status: 'published', published_at: new Date().toISOString(), published_by: state.session.user.id },
+        prefer: 'return=minimal'
+      });
+    }).then(function () {
+      return authReq('/rest/v1/timetable_publications', {
+        method: 'POST', prefer: 'return=minimal',
+        body: { version_id: v.id, published_by: state.session.user.id, notes: 'نشر من تطبيق مدرستي' }
+      });
+    }).then(function () {
+      return loadData();
+    }).then(function (d) {
+      enterApp(d);
+      setBanner('تم النشر — المدرسين بيشوفوا الجدول دلوقتي');
+      setTimeout(function () { setBanner(''); }, 4000);
+    }).catch(function (e) {
+      setBanner('تعذر النشر: ' + (e.message || ''));
+    });
+  }
+  window.__publish = publish;
+
+  /* ---------- flow ---------- */
+  function show(id) {
+    ['#splash', '#login', '#app'].forEach(function (s) { $(s).classList.add('hidden'); });
+    $(id).classList.remove('hidden');
+  }
+  function setBanner(t) {
+    var b = $('#banner');
+    if (!t) { b.classList.add('hidden'); b.textContent = ''; return; }
+    b.classList.remove('hidden'); b.textContent = t;
+  }
+  function enterApp(data) { state.data = data; state.classId = null; state.dayId = null; show('#app'); render(); }
+
+  function boot() {
+    var cached = null;
+    try { cached = JSON.parse(localStorage.getItem(LS_CACHE) || 'null'); } catch (e) {}
+    state.session = readSession();
+    setTimeout(function () { var s = $('#splash'); if (s) s.classList.add('gone'); }, 700);
+    if (!state.session) { setTimeout(function () { show('#login'); }, 500); return; }
+    loadData().then(enterApp).catch(function (e) {
+      if (e && (e.status === 401 || e.status === 403)) { clearSession(); show('#login'); return; }
+      if (e && e.code === 'not_admin') {
+        show('#login');
+        var err = $('#loginErr');
+        err.textContent = 'الحساب ده مش حساب إدارة.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (cached) { enterApp(cached); setBanner('آخر نسخة محفوظة — تعذر الاتصال'); }
+      else show('#login');
+    });
+  }
+
+  function bind() {
+    $('#loginForm').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var email = $('#email').value.trim(), pw = $('#password').value;
+      var btn = $('#loginBtn'), err = $('#loginErr');
+      err.classList.add('hidden');
+      if (!email || !pw) return;
+      btn.disabled = true; btn.textContent = 'جاري الدخول...';
+      login(email, pw).then(loadData).then(function (d) {
+        btn.disabled = false; btn.textContent = 'دخول'; enterApp(d);
+      }).catch(function (e) {
+        btn.disabled = false; btn.textContent = 'دخول';
+        var msg = 'تعذر تسجيل الدخول.';
+        if (e && e.code === 'not_admin') msg = 'الحساب ده مش حساب إدارة.';
+        else if (e && /Invalid login/i.test(e.message || '')) msg = 'البريد أو كلمة المرور غير صحيحة.';
+        else if (e && e.message === 'Failed to fetch') msg = 'مفيش اتصال بالإنترنت.';
+        err.textContent = msg; err.classList.remove('hidden');
+      });
+    });
+
+    $('#eye').addEventListener('click', function () {
+      var i = $('#password'), s = i.type === 'password';
+      i.type = s ? 'text' : 'password';
+      $('#eye').classList.toggle('on', s);
+    });
+
+    $$('.tabbar button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.view = b.getAttribute('data-view');
+        $$('.tabbar button').forEach(function (x) { x.classList.toggle('on', x === b); });
+        ['home', 'teachers', 'timetable', 'more'].forEach(function (v) { $('#view-' + v).classList.toggle('hidden', v !== state.view); });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    $('#teacherSearch').addEventListener('input', renderTeachers);
+    $('#publishBtn').addEventListener('click', publish);
+    $('#refreshBtn').addEventListener('click', function () {
+      var b = $('#refreshBtn'); b.textContent = 'جاري التحديث...';
+      loadData().then(function (d) { enterApp(d); b.textContent = 'تحديث البيانات'; })
+        .catch(function () { b.textContent = 'تعذر التحديث'; setTimeout(function () { b.textContent = 'تحديث البيانات'; }, 2000); });
+    });
+    $('#logoutBtn').addEventListener('click', function () { clearSession(); show('#login'); $('#password').value = ''; });
+
+    $('#sheet').addEventListener('click', function (e) {
+      if (e.target.classList.contains('sheet-backdrop')) $('#sheet').classList.add('hidden');
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () { bind(); boot(); });
+})();

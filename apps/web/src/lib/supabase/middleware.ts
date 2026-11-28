@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const PUBLIC_PATHS = [
   "/app",
+  "/madrasty",
   "/download",
   "/login",
   "/forgot-password",
@@ -56,7 +57,9 @@ export async function updateSession(request: NextRequest) {
 
   // The standalone teacher app (PWA / Android shell) does its own sign-in
   // against Supabase, so its files must never be redirected by the admin guard.
-  const isStandaloneApp = pathname === "/app" || pathname.startsWith("/app/");
+  const isStandaloneApp =
+    pathname === "/app" || pathname.startsWith("/app/") ||
+    pathname === "/madrasty" || pathname.startsWith("/madrasty/");
   if (isStandaloneApp) {
     return response;
   }
