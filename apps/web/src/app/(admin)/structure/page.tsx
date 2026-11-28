@@ -282,33 +282,42 @@ export default function StructurePage() {
 
         <section className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-5">
           <h3 className="mb-3 text-lg font-bold">إضافة صف جديد / نسخ إعدادات فصل</h3>
-          <form onSubmit={handleCreateGrade} className="mb-4 flex flex-wrap gap-2 border-b border-[var(--border-color)] pb-4">
-            <select
-              value={gradeStageId}
-              onChange={(e) => setGradeStageId(e.target.value)}
-              className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-            >
-              {stages.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name_ar}
-                </option>
-              ))}
-            </select>
-            <input
-              required
-              value={newGradeName}
-              onChange={(e) => setNewGradeName(e.target.value)}
-              placeholder="اسم الصف الجديد"
-              className="flex-1 rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-            />
-            <input
-              type="number"
-              min={1}
-              max={12}
-              value={newGradeNum}
-              onChange={(e) => setNewGradeNum(Number(e.target.value))}
-              className="w-20 rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-            />
+          <form onSubmit={handleCreateGrade} className="mb-4 flex flex-wrap items-end gap-2 border-b border-[var(--border-color)] pb-4">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">المرحلة</label>
+              <select
+                value={gradeStageId}
+                onChange={(e) => setGradeStageId(e.target.value)}
+                className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+              >
+                {stages.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name_ar}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex-1">
+              <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">اسم الصف الجديد</label>
+              <input
+                required
+                value={newGradeName}
+                onChange={(e) => setNewGradeName(e.target.value)}
+                placeholder="اسم الصف الجديد"
+                className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">ترتيب الصف</label>
+              <input
+                type="number"
+                min={1}
+                max={12}
+                value={newGradeNum}
+                onChange={(e) => setNewGradeNum(Number(e.target.value))}
+                className="w-20 rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+              />
+            </div>
             <button className="rounded-xl bg-slate-800 px-4 py-2 text-sm font-semibold text-white">
               إضافة صف
             </button>

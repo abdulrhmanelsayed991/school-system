@@ -261,6 +261,7 @@ export default function SettingsPage() {
                 <input
                   type="time"
                   defaultValue={p.start_time.slice(0, 5)}
+                  aria-label={`بداية ${p.name_ar}`}
                   onBlur={(e) => updatePeriodTime(p, e.target.value, p.end_time.slice(0, 5))}
                   className="rounded-lg border border-[var(--border-color)] px-2 py-1 text-xs"
                 />
@@ -268,6 +269,7 @@ export default function SettingsPage() {
                 <input
                   type="time"
                   defaultValue={p.end_time.slice(0, 5)}
+                  aria-label={`نهاية ${p.name_ar}`}
                   onBlur={(e) => updatePeriodTime(p, p.start_time.slice(0, 5), e.target.value)}
                   className="rounded-lg border border-[var(--border-color)] px-2 py-1 text-xs"
                 />
@@ -283,32 +285,44 @@ export default function SettingsPage() {
         </div>
 
         <form onSubmit={addPeriod} className="flex flex-wrap items-end gap-2 border-t border-[var(--border-color)] pt-3">
-          <input
-            required
-            value={pName}
-            onChange={(e) => setPName(e.target.value)}
-            placeholder="اسم الحصة (مثال: الحصة السابعة)"
-            className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-          />
-          <input
-            type="number"
-            min={0}
-            value={pNum}
-            onChange={(e) => setPNum(Number(e.target.value))}
-            className="w-20 rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-          />
-          <input
-            type="time"
-            value={pStart}
-            onChange={(e) => setPStart(e.target.value)}
-            className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-          />
-          <input
-            type="time"
-            value={pEnd}
-            onChange={(e) => setPEnd(e.target.value)}
-            className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-          />
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">اسم الفترة</label>
+            <input
+              required
+              value={pName}
+              onChange={(e) => setPName(e.target.value)}
+              placeholder="اسم الحصة (مثال: الحصة السابعة)"
+              className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">ترتيب الفترة</label>
+            <input
+              type="number"
+              min={0}
+              value={pNum}
+              onChange={(e) => setPNum(Number(e.target.value))}
+              className="w-20 rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">وقت البداية</label>
+            <input
+              type="time"
+              value={pStart}
+              onChange={(e) => setPStart(e.target.value)}
+              className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">وقت النهاية</label>
+            <input
+              type="time"
+              value={pEnd}
+              onChange={(e) => setPEnd(e.target.value)}
+              className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+            />
+          </div>
           <label className="flex items-center gap-1.5 text-xs">
             <input
               type="checkbox"

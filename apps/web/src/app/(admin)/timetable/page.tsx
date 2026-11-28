@@ -481,9 +481,9 @@ export default function TimetablePage() {
           <table className="w-full border-collapse text-center text-xs">
             <thead>
               <tr className="bg-[#0F172A] text-white">
-                <th className="border border-slate-700 p-2.5">الحصة / اليوم</th>
+                <th className="border border-slate-700 p-1.5 sm:p-2.5">الحصة / اليوم</th>
                 {days.map((d) => (
-                  <th key={d.id} className="border border-slate-700 p-2.5">
+                  <th key={d.id} className="border border-slate-700 p-1.5 sm:p-2.5">
                     {d.name_ar}
                   </th>
                 ))}
@@ -525,7 +525,7 @@ export default function TimetablePage() {
                           key={d.id}
                           onDragOver={(ev) => ev.preventDefault()}
                           onDrop={() => handleDropToCell(d.id, p.id)}
-                          className="h-20 min-w-32 border border-[var(--border-color)] p-1.5 align-top"
+                          className="h-20 min-w-24 border border-[var(--border-color)] p-1 align-top sm:min-w-32 sm:p-1.5"
                         >
                           {cellEntry ? (
                             <div
@@ -641,33 +641,42 @@ export default function TimetablePage() {
             <h3 className="text-lg font-bold">
               {editingSlot.existing ? "تعديل الحصة" : "إضافة حصة يدويًا"}
             </h3>
-            <select
-              value={formClassId}
-              onChange={(e) => setFormClassId(e.target.value)}
-              className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-            >
-              {classes.map((c) => (
-                <option key={c.id} value={c.id}>{c.full_name}</option>
-              ))}
-            </select>
-            <select
-              value={formSubjectId}
-              onChange={(e) => setFormSubjectId(e.target.value)}
-              className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-            >
-              {subjects.map((s) => (
-                <option key={s.id} value={s.id}>{s.name_ar}</option>
-              ))}
-            </select>
-            <select
-              value={formTeacherId}
-              onChange={(e) => setFormTeacherId(e.target.value)}
-              className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-            >
-              {teachers.map((t) => (
-                <option key={t.id} value={t.id}>{t.full_name}</option>
-              ))}
-            </select>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">الفصل</label>
+              <select
+                value={formClassId}
+                onChange={(e) => setFormClassId(e.target.value)}
+                className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+              >
+                {classes.map((c) => (
+                  <option key={c.id} value={c.id}>{c.full_name}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">المادة</label>
+              <select
+                value={formSubjectId}
+                onChange={(e) => setFormSubjectId(e.target.value)}
+                className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+              >
+                {subjects.map((s) => (
+                  <option key={s.id} value={s.id}>{s.name_ar}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">المدرس</label>
+              <select
+                value={formTeacherId}
+                onChange={(e) => setFormTeacherId(e.target.value)}
+                className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+              >
+                {teachers.map((t) => (
+                  <option key={t.id} value={t.id}>{t.full_name}</option>
+                ))}
+              </select>
+            </div>
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"

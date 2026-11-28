@@ -164,27 +164,36 @@ export default function SubjectsPage() {
             <BookPlus className="h-4 w-4 text-blue-600" />
             إضافة مادة جديدة
           </h3>
-          <input
-            required
-            value={nameAr}
-            onChange={(e) => setNameAr(e.target.value)}
-            placeholder="اسم المادة (مثال: الفيزياء)"
-            className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-          />
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">اسم المادة</label>
+            <input
+              required
+              value={nameAr}
+              onChange={(e) => setNameAr(e.target.value)}
+              placeholder="اسم المادة (مثال: الفيزياء)"
+              className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+            />
+          </div>
           <div className="flex gap-2">
-            <input
-              dir="ltr"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              placeholder="Code (PHY)"
-              className="flex-1 rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-            />
-            <input
-              type="color"
-              value={colorHex}
-              onChange={(e) => setColorHex(e.target.value)}
-              className="h-10 w-14 rounded-xl border border-[var(--border-color)]"
-            />
+            <div className="flex-1">
+              <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">كود المادة</label>
+              <input
+                dir="ltr"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                placeholder="Code (PHY)"
+                className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">اللون</label>
+              <input
+                type="color"
+                value={colorHex}
+                onChange={(e) => setColorHex(e.target.value)}
+                className="h-10 w-14 rounded-xl border border-[var(--border-color)]"
+              />
+            </div>
           </div>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={isCore} onChange={(e) => setIsCore(e.target.checked)} />
@@ -198,32 +207,41 @@ export default function SubjectsPage() {
         {/* Bind Subject to Grade */}
         <form onSubmit={handleBindGradeSubject} className="space-y-3 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-5">
           <h3 className="font-bold">تحديد حصص المادة للصف</h3>
-          <select
-            value={gsGradeId}
-            onChange={(e) => setGsGradeId(e.target.value)}
-            className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-          >
-            {grades.map((g) => (
-              <option key={g.id} value={g.id}>{g.name_ar}</option>
-            ))}
-          </select>
-          <select
-            value={gsSubjectId}
-            onChange={(e) => setGsSubjectId(e.target.value)}
-            className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-          >
-            {subjects.map((s) => (
-              <option key={s.id} value={s.id}>{s.name_ar}</option>
-            ))}
-          </select>
-          <input
-            type="number"
-            min={1}
-            max={25}
-            value={gsPeriods}
-            onChange={(e) => setGsPeriods(Number(e.target.value))}
-            className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-          />
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">الصف الدراسي</label>
+            <select
+              value={gsGradeId}
+              onChange={(e) => setGsGradeId(e.target.value)}
+              className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+            >
+              {grades.map((g) => (
+                <option key={g.id} value={g.id}>{g.name_ar}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">المادة</label>
+            <select
+              value={gsSubjectId}
+              onChange={(e) => setGsSubjectId(e.target.value)}
+              className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+            >
+              {subjects.map((s) => (
+                <option key={s.id} value={s.id}>{s.name_ar}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">عدد الحصص الأسبوعية</label>
+            <input
+              type="number"
+              min={1}
+              max={25}
+              value={gsPeriods}
+              onChange={(e) => setGsPeriods(Number(e.target.value))}
+              className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+            />
+          </div>
           <button className="w-full rounded-xl bg-slate-800 py-2 text-sm font-semibold text-white">
             حفظ نصاب الصف
           </button>
@@ -235,43 +253,54 @@ export default function SubjectsPage() {
             <Link2 className="h-4 w-4 text-blue-600" />
             إسناد مدرس لفصل ومادة
           </h3>
-          <select
-            value={asgTeacherId}
-            onChange={(e) => setAsgTeacherId(e.target.value)}
-            className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-          >
-            {teachers.map((t) => (
-              <option key={t.id} value={t.id}>{t.full_name}</option>
-            ))}
-          </select>
-          <select
-            value={asgClassId}
-            onChange={(e) => setAsgClassId(e.target.value)}
-            className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-          >
-            {classes.map((c) => (
-              <option key={c.id} value={c.id}>{c.full_name}</option>
-            ))}
-          </select>
-          <div className="flex gap-2">
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">المدرس</label>
             <select
-              value={asgSubjectId}
-              onChange={(e) => setAsgSubjectId(e.target.value)}
-              className="flex-1 rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+              value={asgTeacherId}
+              onChange={(e) => setAsgTeacherId(e.target.value)}
+              className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
             >
-              {subjects.map((s) => (
-                <option key={s.id} value={s.id}>{s.name_ar}</option>
+              {teachers.map((t) => (
+                <option key={t.id} value={t.id}>{t.full_name}</option>
               ))}
             </select>
-            <input
-              type="number"
-              min={1}
-              max={20}
-              value={asgPeriods}
-              onChange={(e) => setAsgPeriods(Number(e.target.value))}
-              title="عدد الحصص الأسبوعية"
-              className="w-20 rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">الفصل</label>
+            <select
+              value={asgClassId}
+              onChange={(e) => setAsgClassId(e.target.value)}
+              className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+            >
+              {classes.map((c) => (
+                <option key={c.id} value={c.id}>{c.full_name}</option>
+              ))}
+            </select>
+          </div>
+          <div className="flex items-end gap-2">
+            <div className="flex-1">
+              <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">المادة</label>
+              <select
+                value={asgSubjectId}
+                onChange={(e) => setAsgSubjectId(e.target.value)}
+                className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+              >
+                {subjects.map((s) => (
+                  <option key={s.id} value={s.id}>{s.name_ar}</option>
+                ))}
+              </select>
+            </div>
+            <div className="w-24">
+              <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">حصص/أسبوع</label>
+              <input
+                type="number"
+                min={1}
+                max={20}
+                value={asgPeriods}
+                onChange={(e) => setAsgPeriods(Number(e.target.value))}
+                className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+              />
+            </div>
           </div>
           <button className="w-full rounded-xl bg-blue-600 py-2 text-sm font-semibold text-white hover:bg-blue-700">
             اعتماد الإسناد

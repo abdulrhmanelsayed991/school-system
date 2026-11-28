@@ -145,9 +145,18 @@ export default function AdminShell({
 
   return (
     <div className="flex min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)]">
+      {/* Mobile drawer backdrop */}
+      {mobileOpen && (
+        <button
+          aria-label="إغلاق القائمة"
+          onClick={() => setMobileOpen(false)}
+          className="no-print fixed inset-0 z-30 bg-black/50 lg:hidden"
+        />
+      )}
+
       {/* Sidebar */}
       <aside
-        className={`no-print fixed inset-y-0 right-0 z-40 w-72 transform bg-[#0F172A] text-white transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`no-print fixed inset-y-0 right-0 z-40 flex w-72 transform flex-col bg-[#0F172A] text-white transition-transform duration-200 lg:static lg:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
@@ -165,7 +174,7 @@ export default function AdminShell({
           </button>
         </div>
 
-        <nav className="space-y-1 p-3">
+        <nav className="flex-1 space-y-1 overflow-y-auto p-3">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active =
@@ -209,15 +218,15 @@ export default function AdminShell({
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Topbar */}
         <header className="no-print sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-[var(--border-color)] bg-[var(--bg-card)] px-4 py-3 shadow-xs lg:px-6">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
             <button
               onClick={() => setMobileOpen(true)}
-              className="rounded-lg border border-[var(--border-color)] p-2 lg:hidden"
+              className="shrink-0 rounded-lg border border-[var(--border-color)] p-2 lg:hidden"
               aria-label="فتح القائمة"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="relative w-64 sm:w-80">
+            <div className="relative min-w-0 flex-1 sm:w-80 sm:flex-none">
               <Search className="pointer-events-none absolute right-3 top-2.5 h-4 w-4 text-slate-400" />
               <input
                 type="text"

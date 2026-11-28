@@ -271,33 +271,45 @@ export default function AbsencesPage() {
           تسجيل غياب مدرس
         </h3>
         <div className="grid gap-3 sm:grid-cols-4">
-          <select
-            value={absTeacherId}
-            onChange={(e) => setAbsTeacherId(e.target.value)}
-            className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-          >
-            {teachers.map((t) => (
-              <option key={t.id} value={t.id}>{t.full_name}</option>
-            ))}
-          </select>
-          <input
-            type="date"
-            value={absDate}
-            onChange={(e) => setAbsDate(e.target.value)}
-            className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-          />
-          <input
-            type="date"
-            value={absEndDate}
-            onChange={(e) => setAbsEndDate(e.target.value)}
-            className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-          />
-          <input
-            value={absReason}
-            onChange={(e) => setAbsReason(e.target.value)}
-            placeholder="سبب الغياب (اختياري)"
-            className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-          />
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">المدرس</label>
+            <select
+              value={absTeacherId}
+              onChange={(e) => setAbsTeacherId(e.target.value)}
+              className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+            >
+              {teachers.map((t) => (
+                <option key={t.id} value={t.id}>{t.full_name}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">من تاريخ</label>
+            <input
+              type="date"
+              value={absDate}
+              onChange={(e) => setAbsDate(e.target.value)}
+              className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">إلى تاريخ (اختياري)</label>
+            <input
+              type="date"
+              value={absEndDate}
+              onChange={(e) => setAbsEndDate(e.target.value)}
+              className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">سبب الغياب (اختياري)</label>
+            <input
+              value={absReason}
+              onChange={(e) => setAbsReason(e.target.value)}
+              placeholder="سبب الغياب (اختياري)"
+              className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+            />
+          </div>
         </div>
         <button className="rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700">
           تسجيل الغياب وعرض الحصص المتأثرة

@@ -323,57 +323,73 @@ export default function TeachersPage() {
           إضافة مدرس جديد
         </h3>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <input
-            required
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            placeholder="الاسم الكامل"
-            className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-          />
-          <input
-            required
-            type="email"
-            dir="ltr"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="teacher@school.edu.eg"
-            className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-          />
-          <input
-            dir="ltr"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="رقم الهاتف (اختياري)"
-            className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-          />
-          <input
-            required
-            minLength={6}
-            dir="ltr"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="كلمة المرور الأولية"
-            className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-          />
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">الاسم الكامل</label>
+            <input
+              required
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="الاسم الكامل"
+              className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">البريد الإلكتروني</label>
+            <input
+              required
+              type="email"
+              dir="ltr"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="teacher@school.edu.eg"
+              className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">رقم الهاتف (اختياري)</label>
+            <input
+              dir="ltr"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="رقم الهاتف (اختياري)"
+              className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">كلمة المرور الأولية</label>
+            <input
+              required
+              minLength={6}
+              dir="ltr"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="كلمة المرور الأولية"
+              className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+            />
+          </div>
           <div className="flex gap-2">
-            <input
-              type="number"
-              min={0}
-              max={48}
-              value={weeklyQuota}
-              onChange={(e) => setWeeklyQuota(Number(e.target.value))}
-              title="النصاب الأسبوعي"
-              className="w-1/2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-            />
-            <input
-              type="number"
-              min={1}
-              max={12}
-              value={maxDaily}
-              onChange={(e) => setMaxDaily(Number(e.target.value))}
-              title="الحد الأقصى يوميًا"
-              className="w-1/2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-            />
+            <div className="w-1/2">
+              <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">النصاب الأسبوعي</label>
+              <input
+                type="number"
+                min={0}
+                max={48}
+                value={weeklyQuota}
+                onChange={(e) => setWeeklyQuota(Number(e.target.value))}
+                className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+              />
+            </div>
+            <div className="w-1/2">
+              <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">الحد الأقصى يوميًا</label>
+              <input
+                type="number"
+                min={1}
+                max={12}
+                value={maxDaily}
+                onChange={(e) => setMaxDaily(Number(e.target.value))}
+                className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+              />
+            </div>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">

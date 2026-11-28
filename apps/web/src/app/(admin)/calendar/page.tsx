@@ -108,40 +108,52 @@ export default function CalendarPage() {
           إضافة حدث أو إجازة
         </h3>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <input
-            required
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="عنوان الحدث / الإجازة"
-            className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-          />
-          <select
-            value={eventType}
-            onChange={(e) => {
-              const v = e.target.value as Holiday["event_type"];
-              setEventType(v);
-              setBlocksClasses(v === "official_holiday" || v === "school_holiday");
-            }}
-            className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-          >
-            {Object.entries(EVENT_TYPE_LABELS).map(([k, lbl]) => (
-              <option key={k} value={k}>{lbl}</option>
-            ))}
-          </select>
-          <input
-            type="date"
-            required
-            value={eventDate}
-            onChange={(e) => setEventDate(e.target.value)}
-            className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-          />
-          <input
-            type="date"
-            value={endDate}
-            onChange={(e) => setEndDate(e.target.value)}
-            placeholder="تاريخ الانتهاء (اختياري)"
-            className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
-          />
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">عنوان الحدث / الإجازة</label>
+            <input
+              required
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="عنوان الحدث / الإجازة"
+              className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">نوع الحدث</label>
+            <select
+              value={eventType}
+              onChange={(e) => {
+                const v = e.target.value as Holiday["event_type"];
+                setEventType(v);
+                setBlocksClasses(v === "official_holiday" || v === "school_holiday");
+              }}
+              className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+            >
+              {Object.entries(EVENT_TYPE_LABELS).map(([k, lbl]) => (
+                <option key={k} value={k}>{lbl}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">تاريخ البداية</label>
+            <input
+              type="date"
+              required
+              value={eventDate}
+              onChange={(e) => setEventDate(e.target.value)}
+              className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">تاريخ الانتهاء (اختياري)</label>
+            <input
+              type="date"
+              value={endDate}
+              onChange={(e) => setEndDate(e.target.value)}
+              placeholder="تاريخ الانتهاء (اختياري)"
+              className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2 text-sm"
+            />
+          </div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <label className="flex items-center gap-2 text-sm">
