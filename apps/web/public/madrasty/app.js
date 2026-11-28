@@ -399,7 +399,7 @@
       var list = entries.filter(function (e) { return e.period_id === p.id; })
         .sort(function (a, b) { return (a.half || 0) - (b.half || 0); });
       if (!list.length) {
-        html += '<button class="row add" data-add="' + p.id + '" style="--dot:#2A3550">' +
+        html += '<button class="row add" data-add="' + p.id + '" data-period="' + p.id + '" style="--dot:#2A3550">' +
           '<div class="time-col"><span class="p-num">' + (p.name_ar || '').replace('الحصة ', '') + '</span>' +
           '<span class="p-time">' + hhmm(p.start_time) + '</span><span class="p-end">' + hhmm(p.end_time) + '</span></div>' +
           '<div class="row-main"><div class="row-subject" style="color:#5E6980">+ إضافة حصة</div></div></button>';
@@ -419,7 +419,7 @@
 
     $$('#ttList .row').forEach(function (b) {
       b.addEventListener('click', function () {
-        openSlot(b.getAttribute('data-period'), b.getAttribute('data-entry'));
+        openSlot(b.getAttribute('data-period') || b.getAttribute('data-add'), b.getAttribute('data-entry'));
       });
     });
   }
