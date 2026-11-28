@@ -388,20 +388,124 @@
     $$('#classChips .daychip').forEach(function (b) { b.addEventListener('click', function () { state.classId = b.getAttribute('data-class'); renderTimetable(); }); });
     $$('#dayChips .daychip').forEach(function (b) { b.addEventListener('click', function () { state.dayId = b.getAttribute('data-day'); renderTimetable(); }); });
 
-    var subs = byId(d.subjects), tch = byId(d.teachers), per = byId(d.periods);
-    var order = {}; d.periods.forEach(function (p, i) { order[p.id] = p.sort_order != null ? p.sort_order : i; });
-    var list = d.entries.filter(function (e) { return e.class_id === state.classId && e.school_day_id === state.dayId && !e.is_cancelled; })
-      .sort(function (a, b) { return (order[a.period_id] || 0) - (order[b.period_id] || 0) || (a.half || 0) - (b.half || 0); });
+    var subs = byId(d.subjects), tch = byId(d.teachers);
+    var periods = d.periods.filter(function (p) { return !p.is_break; });
+    var entries = d.entries.filter(function (e) {
+      return e.class_id === state.classId && e.school_day_id === state.dayId && !e.is_cancelled;
+    });
 
-    $('#ttList').innerHTML = list.length ? list.map(function (e) {
-      var s = subs[e.subject_id] || {}, t = tch[e.teacher_id] || {}, p = per[e.period_id] || {};
-      var half = e.half ? '<span class="tag half">' + (e.half === 1 ? 'نصف أول' : 'نصف تاني') + '</span>' : '';
-      return '<div class="row" style="--dot:' + (s.color_hex || '#3B4A66') + '">' +
-        '<div class="time-col"><span class="p-num">' + (p.name_ar || '').replace('الحصة ', '') + '</span>' +
-        '<span class="p-time">' + hhmm(p.start_time) + '</span><span class="p-end">' + hhmm(p.end_time) + '</span></div>' +
-        '<div class="row-main"><div class="row-subject"><span class="dot"></span>' + (s.name_ar || 'مادة') + '</div>' +
-        '<div class="row-meta"><span>' + (t.full_name || '—') + '</span>' + half + '</div></div></div>';
-    }).join('') : '<div class="empty-state"><span class="ico">📭</span>مفيش حصص في اليوم ده.</div>';
+    var html = '';
+    periods.forEach(function (p) {
+      var list = entries.filter(function (e) { return e.period_id === p.id; })
+        .sort(function (a, b) { return (a.half || 0) - (b.half || 0); });
+      if (!list.length) {
+        html += '<button class="row add" data-add="' + p.id + '" style="--dot:#2A3550">' +
+          '<div class="time-col"><span class="p-num">' + (p.name_ar || '').replace('الحصة ', '') + '</span>' +
+          '<span class="p-time">' + hhmm(p.start_time) + '</span><span class="p-end">' + hhmm(p.end_time) + '</span></div>' +
+          '<div class="row-main"><div class="row-subject" style="color:#5E6980">+ إضافة حصة</div></div></button>';
+        return;
+      }
+      list.forEach(function (e) {
+        var s = subs[e.subject_id] || {}, t = tch[e.teacher_id] || {};
+        var half = e.half ? '<span class="tag half">' + (e.half === 1 ? 'نصف أول' : 'نصف تاني') + '</span>' : '';
+        html += '<button class="row" data-entry="' + e.id + '" data-period="' + p.id + '" style="--dot:' + (s.color_hex || '#3B4A66') + '">' +
+          '<div class="time-col"><span class="p-num">' + (p.name_ar || '').replace('الحصة ', '') + '</span>' +
+          '<span class="p-time">' + hhmm(p.start_time) + '</span><span class="p-end">' + hhmm(p.end_time) + '</span></div>' +
+          '<div class="row-main"><div class="row-subject"><span class="dot"></span>' + (s.name_ar || 'مادة') + '</div>' +
+          '<div class="row-meta"><span>' + (t.full_name || '—') + '</span>' + half + '</div></div></button>';
+      });
+    });
+    $('#ttList').innerHTML = html || '<div class="empty-state">مفيش حصص.</div>';
+
+    $$('#ttList .row').forEach(function (b) {
+      b.addEventListener('click', function () {
+        openSlot(b.getAttribute('data-period'), b.getAttribute('data-entry'));
+      });
+    });
+  }
+
+  function openSlot(periodId, entryId) {
+    var d = state.data;
+    var entry = entryId ? d.entries.filter(function (x) { return x.id === entryId; })[0] : null;
+    var chosen = { subject: entry ? entry.subject_id : null, teacher: entry ? entry.teacher_id : null };
+    var periods = d.periods.filter(function (p) { return !p.is_break; });
+    var pIdx = periods.findIndex(function (p) { return p.id === periodId; });
+    var p = periods[pIdx] || {};
+
+    $('#sheetContent').innerHTML =
+      '<h3>' + (entry ? 'تعديل الحصة' : 'إضافة حصة') + '</h3>' +
+      '<div class="sub">' + (p.name_ar || '') + ' · ' + hhmm(p.start_time) + ' — ' + hhmm(p.end_time) + '</div>' +
+      '<div class="section-title" style="margin:6px 0 2px"><h2 style="font-size:13px">المادة</h2></div>' +
+      '<div class="chips" id="slSubjects">' + d.subjects.map(function (s) {
+        return '<button type="button" class="chip2" data-sid="' + s.id + '"' + (chosen.subject === s.id ? ' style="background:rgba(217,179,108,.16);border-color:rgba(217,179,108,.5);color:#F4DFAE"' : '') + '>' + s.name_ar + '</button>';
+      }).join('') + '</div>' +
+      '<div class="section-title" style="margin:6px 0 2px"><h2 style="font-size:13px">المدرس</h2></div>' +
+      '<div class="chips" id="slTeachers">' + d.teachers.filter(function (t) { return t.is_active; }).map(function (t) {
+        return '<button type="button" class="chip2" data-tid="' + t.id + '"' + (chosen.teacher === t.id ? ' style="background:rgba(217,179,108,.16);border-color:rgba(217,179,108,.5);color:#F4DFAE"' : '') + '>' + t.full_name + '</button>';
+      }).join('') + '</div>' +
+      '<div id="slErr"></div>' +
+      '<button class="primary wide" id="slSave" style="margin-top:8px">حفظ</button>' +
+      (entry ? '<button class="danger" id="slDel">حذف الحصة</button>' : '');
+    $('#sheet').classList.remove('hidden');
+
+    function paint(b, on) {
+      b.style.background = on ? 'rgba(217,179,108,.16)' : '';
+      b.style.borderColor = on ? 'rgba(217,179,108,.5)' : '';
+      b.style.color = on ? '#F4DFAE' : '';
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('#slSubjects .chip2'), function (b) {
+      b.addEventListener('click', function () {
+        chosen.subject = b.getAttribute('data-sid');
+        Array.prototype.forEach.call(document.querySelectorAll('#slSubjects .chip2'), function (x) { paint(x, x === b); });
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#slTeachers .chip2'), function (b) {
+      b.addEventListener('click', function () {
+        chosen.teacher = b.getAttribute('data-tid');
+        Array.prototype.forEach.call(document.querySelectorAll('#slTeachers .chip2'), function (x) { paint(x, x === b); });
+      });
+    });
+
+    $('#slSave').addEventListener('click', function () {
+      var btn = $('#slSave'), err = $('#slErr');
+      err.innerHTML = '';
+      if (!chosen.subject || !chosen.teacher) { err.innerHTML = '<div class="err">اختر المادة والمدرس.</div>'; return; }
+      btn.disabled = true; btn.textContent = 'جاري الحفظ...';
+      var body = {
+        version_id: d.current.id, class_id: state.classId, subject_id: chosen.subject,
+        teacher_id: chosen.teacher, school_day_id: state.dayId, period_id: periodId
+      };
+      var chain = Promise.resolve();
+      if (entry) chain = api('/api/timetable/entry?id=' + entry.id, 'DELETE', null);
+      chain.then(function () { return api('/api/timetable/entry', 'POST', body); })
+        .then(function () { return loadData(); })
+        .then(function (dd) {
+          state.data = dd; renderTimetable(); renderStats(); renderMore();
+          $('#sheet').classList.add('hidden');
+          setBanner('تم حفظ الحصة'); setTimeout(function () { setBanner(''); }, 2500);
+        })
+        .catch(function (e) {
+          btn.disabled = false; btn.textContent = 'حفظ';
+          err.innerHTML = '<div class="err">' + ((e && e.message) || 'تعذر الحفظ') + '</div>';
+        });
+    });
+
+    var del = $('#slDel');
+    if (del) del.addEventListener('click', function () {
+      if (!window.confirm('تحذف الحصة؟')) return;
+      del.disabled = true; del.textContent = 'جاري الحذف...';
+      api('/api/timetable/entry?id=' + entry.id, 'DELETE', null)
+        .then(function () { return loadData(); })
+        .then(function (dd) {
+          state.data = dd; renderTimetable(); renderStats(); renderMore();
+          $('#sheet').classList.add('hidden');
+          setBanner('تم حذف الحصة'); setTimeout(function () { setBanner(''); }, 2500);
+        })
+        .catch(function (e) {
+          del.disabled = false; del.textContent = 'حذف الحصة';
+          $('#slErr').innerHTML = '<div class="err">' + ((e && e.message) || '') + '</div>';
+        });
+    });
   }
 
   function renderMore() {
