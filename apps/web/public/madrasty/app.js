@@ -499,6 +499,18 @@
     $('#teacherSearch').addEventListener('input', renderTeachers);
     $('#addTeacher').addEventListener('click', openAddTeacher);
     $('#publishBtn').addEventListener('click', publish);
+    $('#forcePwBtn').addEventListener('click', function () {
+      if (!window.confirm('كل مدرس هيُطلب منه يغيّر كلمة المرور أول ما يدخل. نكمل؟')) return;
+      var b = $('#forcePwBtn'); b.disabled = true; b.textContent = 'جاري التنفيذ...';
+      api('/api/admin/force-password-change', 'POST', {}).then(function (r) {
+        b.disabled = false; b.textContent = 'إلزام كل المدرسين بتغيير كلمة المرور';
+        setBanner('تم — ' + ((r && r.updated) || 0) + ' مدرس هيغيّر كلمة المرور عند أول دخول');
+        setTimeout(function () { setBanner(''); }, 5000);
+      }).catch(function (e) {
+        b.disabled = false; b.textContent = 'إلزام كل المدرسين بتغيير كلمة المرور';
+        setBanner('تعذر التنفيذ: ' + ((e && e.message) || ''));
+      });
+    });
     $('#refreshBtn').addEventListener('click', function () {
       var b = $('#refreshBtn'); b.textContent = 'جاري التحديث...';
       loadData().then(function (d) { enterApp(d); b.textContent = 'تحديث البيانات'; })
