@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="شعار المدرسة">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#121A2E"/>
+      <stop offset="0.55" stop-color="#0B1220"/>
+      <stop offset="1" stop-color="#060A14"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F6E1AE"/>
+      <stop offset="0.45" stop-color="#D9B36C"/>
+      <stop offset="1" stop-color="#A87C33"/>
+    </linearGradient>
+    <linearGradient id="page" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DCE4F5"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.35" r="0.6">
+      <stop offset="0" stop-color="#D9B36C" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#D9B36C" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="8" y="8" width="496" height="496" rx="106" fill="none" stroke="url(#gold)" stroke-opacity="0.35" stroke-width="3"/>
+  <circle cx="256" cy="210" r="190" fill="url(#glow)"/>
+  <g>
+    <circle cx="256" cy="150" r="34" fill="url(#gold)"/>
+    <g stroke="url(#gold)" stroke-width="9" stroke-linecap="round" opacity="0.9">
+      <line x1="256" y1="86" x2="256" y2="70"/>
+      <line x1="196" y1="150" x2="180" y2="150"/>
+      <line x1="316" y1="150" x2="332" y2="150"/>
+      <line x1="214" y1="108" x2="203" y2="97"/>
+      <line x1="298" y1="108" x2="309" y2="97"/>
+      <line x1="214" y1="192" x2="203" y2="203"/>
+      <line x1="298" y1="192" x2="309" y2="203"/>
+    </g>
+  </g>
+  <path d="M256 236 C214 206 148 202 92 222 L92 372 C148 352 214 356 256 386 Z" fill="url(#page)"/>
+  <path d="M256 236 C298 206 364 202 420 222 L420 372 C364 352 298 356 256 386 Z" fill="url(#page)" opacity="0.92"/>
+  <path d="M256 236 L256 386" stroke="#0B1220" stroke-width="7" opacity="0.55"/>
+  <g fill="none" stroke="#8FA6CE" stroke-width="7" stroke-linecap="round" opacity="0.85">
+    <path d="M122 258 C158 250 202 254 230 270"/>
+    <path d="M122 296 C158 288 202 292 230 308"/>
+    <path d="M122 334 C158 326 202 330 230 346"/>
+    <path d="M390 258 C354 250 310 254 282 270"/>
+    <path d="M390 296 C354 288 310 292 282 308"/>
+    <path d="M390 334 C354 326 310 330 282 346"/>
+  </g>
+  <path d="M256 402 L288 432 L256 424 L224 432 Z" fill="url(#gold)" opacity="0.9"/>
+</svg>
