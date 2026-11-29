@@ -1,34 +1,34 @@
 package com.ezbatelyemen.common;
 
 import android.content.Context;
-import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /** Design system matching the web apps: dark navy, gold accent, Cairo font, RTL. */
 public class UI {
     public static final int BG = 0xFF06090F;
-    public static final int BG2 = 0xFF0C1220;
-    public static final int CARD = 0x0AFFFFFF;      // rgba(255,255,255,.04)
-    public static final int CARD2 = 0x0FFFFFFF;     // rgba(255,255,255,.06)
-    public static final int STROKE = 0x14FFFFFF;    // rgba(255,255,255,.08)
+    public static final int BG2 = 0xFF0A0F1B;
+    public static final int CARD = 0x0AFFFFFF;
+    public static final int CARD2 = 0x0FFFFFFF;
+    public static final int STROKE = 0x13FFFFFF;
     public static final int TEXT = 0xFFC9D2E3;
-    public static final int TEXT_BRIGHT = 0xFFEEF2FA;
-    public static final int TEXT_DIM = 0xFF7C8698;
+    public static final int TEXT_BRIGHT = 0xFFEDF1F9;
+    public static final int TEXT_DIM = 0xFF8792A8;
     public static final int GOLD = 0xFFD9B36C;
-    public static final int GOLD_SOFT_BG = 0x1FD9B36C;
-    public static final int GOLD_SOFT_STROKE = 0x66D9B36C;
+    public static final int GOLD_SOFT_BG = 0x14D9B36C;
+    public static final int GOLD_SOFT_STROKE = 0x47D9B36C;
     public static final int GREEN = 0xFF3FBF8F;
-    public static final int GREEN_SOFT_BG = 0x1F3FBF8F;
     public static final int RED = 0xFFF4A9A2;
-    public static final int INK = 0xFF20180A;       // text on gold
+    public static final int INK = 0xFF20180A;
 
     private static Typeface fReg, fSemi, fBold;
     public static void initFonts(Context ctx) {
@@ -55,12 +55,6 @@ public class UI {
         return g;
     }
 
-    public static GradientDrawable cardBg(Context c) {
-        GradientDrawable g = round(CARD, 16, c);
-        g.setStroke(dp(c, 1), STROKE);
-        return g;
-    }
-
     public static TextView tv(Context c, String text, float sp, int color, Typeface face) {
         TextView t = new TextView(c);
         t.setText(text);
@@ -69,6 +63,7 @@ public class UI {
         t.setTypeface(face);
         t.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         t.setTextDirection(View.TEXT_DIRECTION_RTL);
+        t.setIncludeFontPadding(true);
         return t;
     }
 
@@ -91,46 +86,117 @@ public class UI {
         return v;
     }
 
-    /** Selectable chip (day/class/subject/teacher pickers). */
+    public static View hspace(Context c, int wDp) {
+        View v = new View(c);
+        v.setLayoutParams(new LinearLayout.LayoutParams(dp(c, wDp), 1));
+        return v;
+    }
+
+    /** .daychip — inactive: ghost; active: gold gradient with ink text + glow. */
     public static TextView chip(Context c, String label, boolean on) {
-        TextView t = tv(c, label, 13, on ? GOLD : TEXT, on ? semi() : reg());
-        GradientDrawable g = round(on ? GOLD_SOFT_BG : CARD, 999, c);
-        g.setStroke(dp(c, 1), on ? GOLD_SOFT_STROKE : STROKE);
-        t.setBackground(g);
-        int ph = dp(c, 14), pv = dp(c, 8);
+        TextView t = tv(c, label, 13, on ? INK : Fx.MUTED, on ? bold() : semi());
+        applyChip(t, on, c);
+        int ph = dp(c, 16), pv = dp(c, 10);
         t.setPadding(ph, pv, ph, pv);
         t.setGravity(Gravity.CENTER);
         return t;
     }
 
     public static void chipState(TextView t, boolean on, Context c) {
-        t.setTextColor(on ? GOLD : TEXT);
-        t.setTypeface(on ? semi() : reg());
-        GradientDrawable g = round(on ? GOLD_SOFT_BG : CARD, 999, c);
-        g.setStroke(dp(c, 1), on ? GOLD_SOFT_STROKE : STROKE);
-        t.setBackground(g);
+        t.setTextColor(on ? INK : Fx.MUTED);
+        t.setTypeface(on ? bold() : semi());
+        applyChip(t, on, c);
     }
 
-    /** Primary gold button. */
+    private static void applyChip(TextView t, boolean on, Context c) {
+        if (on) {
+            t.setBackground(Fx.goldGrad(c, 14));
+            t.setElevation(dp(c, 4));
+        } else {
+            GradientDrawable g = round(0x0AFFFFFF, 14, c);
+            g.setStroke(dp(c, 1), STROKE);
+            t.setBackground(g);
+            t.setElevation(0);
+        }
+    }
+
+    /** .primary — gold gradient button with glow. */
     public static TextView primaryBtn(Context c, String label) {
         TextView t = tv(c, label, 15, INK, bold());
-        t.setBackground(round(GOLD, 14, c));
+        t.setBackground(Fx.goldGrad(c, 15));
         t.setGravity(Gravity.CENTER);
-        int ph = dp(c, 16), pv = dp(c, 13);
+        int ph = dp(c, 16), pv = dp(c, 15);
         t.setPadding(ph, pv, ph, pv);
+        t.setElevation(dp(c, 6));
         return t;
     }
 
-    /** Secondary ghost button. */
+    /** .ghost — dark ghost button. */
     public static TextView ghostBtn(Context c, String label, int color) {
-        TextView t = tv(c, label, 14, color, semi());
-        GradientDrawable g = round(CARD, 14, c);
+        TextView t = tv(c, label, 14, color, bold());
+        GradientDrawable g = round(0x0AFFFFFF, 16, c);
         g.setStroke(dp(c, 1), STROKE);
         t.setBackground(g);
         t.setGravity(Gravity.CENTER);
-        int ph = dp(c, 16), pv = dp(c, 11);
+        int ph = dp(c, 16), pv = dp(c, 14);
         t.setPadding(ph, pv, ph, pv);
         return t;
+    }
+
+    /** small pill (counts, status). */
+    public static TextView pill(Context c, String label) {
+        TextView t = tv(c, label, 11, TEXT_DIM, reg());
+        GradientDrawable g = round(0x0DFFFFFF, 999, c);
+        g.setStroke(dp(c, 1), STROKE);
+        t.setBackground(g);
+        int ph = dp(c, 10), pv = dp(c, 4);
+        t.setPadding(ph, pv, ph, pv);
+        return t;
+    }
+
+    /** .chip inside hero/meta rows. */
+    public static TextView metaChip(Context c, String label, boolean gold) {
+        TextView t = tv(c, label, 12, gold ? Fx.GOLD2 : 0xFFD7DEEC, reg());
+        GradientDrawable g = round(gold ? 0x1FD9B36C : 0x0FFFFFFF, 12, c);
+        g.setStroke(dp(c, 1), gold ? 0x4DD9B36C : STROKE);
+        t.setBackground(g);
+        int ph = dp(c, 12), pv = dp(c, 7);
+        t.setPadding(ph, pv, ph, pv);
+        return t;
+    }
+
+    /** tag like "نصف أول" (green). */
+    public static TextView tagHalf(Context c, String label) {
+        TextView t = tv(c, label, 11, 0xFF8FE3C3, reg());
+        GradientDrawable g = round(0x1F3FBF8F, 8, c);
+        g.setStroke(dp(c, 1), 0x4D3FBF8F);
+        t.setBackground(g);
+        int ph = dp(c, 8), pv = dp(c, 2);
+        t.setPadding(ph, pv, ph, pv);
+        return t;
+    }
+
+    /** gold gradient avatar with initial. */
+    public static TextView avatar(Context c, String name, int sizeDp, float textSp) {
+        String initial = "؟";
+        if (name != null) { String s = name.trim(); if (!s.isEmpty()) initial = s.substring(0, 1); }
+        TextView t = tv(c, initial, textSp, INK, bold());
+        t.setBackground(Fx.goldGrad(c, sizeDp * 0.34f));
+        t.setGravity(Gravity.CENTER);
+        t.setElevation(dp(c, 5));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(c, sizeDp), dp(c, sizeDp));
+        t.setLayoutParams(lp);
+        return t;
+    }
+
+    /** icon view tinted. */
+    public static ImageView icon(Context c, int resId, int sizeDp, int color) {
+        ImageView i = new ImageView(c);
+        i.setImageResource(resId);
+        i.setColorFilter(color);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(c, sizeDp), dp(c, sizeDp));
+        i.setLayoutParams(lp);
+        return i;
     }
 
     public static LinearLayout.LayoutParams lp(int w, int h) { return new LinearLayout.LayoutParams(w, h); }
@@ -141,26 +207,6 @@ public class UI {
     }
     public static LinearLayout.LayoutParams lpWeight(float w) {
         return new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, w);
-    }
-
-    public static void ripple(View v, Context c) {
-        int[][] states = new int[][]{new int[]{}};
-        v.setForeground(new android.graphics.drawable.RippleDrawable(
-                ColorStateList.valueOf(0x22FFFFFF), null, round(0xFFFFFFFF, 0, c)));
-    }
-
-    public static int colorWithAlpha(int color, float alpha) {
-        int a = Math.round(Color.alpha(color) * alpha);
-        return Color.argb(a, Color.red(color), Color.green(color), Color.blue(color));
-    }
-
-    /** Subject color dot drawable. */
-    public static GradientDrawable dot(int color, Context c) {
-        GradientDrawable g = new GradientDrawable();
-        g.setShape(GradientDrawable.OVAL);
-        g.setColor(color);
-        g.setSize(dp(c, 10), dp(c, 10));
-        return g;
     }
 
     public static int parseColor(String hex, int fallback) {
