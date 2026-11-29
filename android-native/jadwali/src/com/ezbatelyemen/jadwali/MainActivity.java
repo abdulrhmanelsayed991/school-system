@@ -55,6 +55,7 @@ public class MainActivity extends Activity {
         content = new FrameLayout(this);
         root.addView(content, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
+        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
 
         if (sb.session == null) { showLogin(); return; }
         JSONObject cached = sb.loadCache(this);
@@ -429,7 +430,11 @@ public class MainActivity extends Activity {
         item.setPadding(0, pv, 0, pv);
         if (on) item.setBackground(UI.round(0x14D9B36C, 14, this));
         item.addView(UI.icon(this, iconRes, 21, on ? UI.GOLD : Fx.MUTED2));
-        item.addView(UI.tv(this, label, 11, on ? UI.GOLD : Fx.MUTED2, on ? UI.bold() : UI.semi()));
+        TextView tl = UI.tv(this, label, 11, on ? UI.GOLD : Fx.MUTED2, on ? UI.bold() : UI.semi());
+        tl.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
+        tl.setGravity(Gravity.CENTER);
+        tl.setSingleLine(true);
+        item.addView(tl);
         item.setLayoutParams(UI.lpWeight(1));
         item.setOnClickListener(new View.OnClickListener() { public void onClick(View x) { view = v; render(); } });
         return item;
